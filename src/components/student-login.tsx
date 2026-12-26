@@ -1,0 +1,90 @@
+"use client";
+
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useState, type SubmitEvent } from "react";
+import googleG from "@/assets/results/google-g.svg";
+import { StudentBadge } from "@/components/student-badge";
+import { site } from "@/content/site";
+import { nameFrom, setStudentName } from "@/lib/student";
+
+gsap.registerPlugin(useGSAP);
+
+export function StudentLogin() {
+  const root = useRef<HTMLElement>(null);
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [hidden, setHidden] = useState(false); // the badge turns round while a password is typed
+  const [notice, setNotice] = useState(false);
+
+  const name = nameFrom(email);
+
+  useGSAP(() => {
+    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from("[data-row]", { y: 22, opacity: 0, duration: 0.7, ease: "power3.out", stagger: 0.07, clearProps: "transform,opacity" });
+    });
+  }, { scope: root });
+
+  // TODO: replace with the real sign-in. Nothing typed here is sent anywhere.
+  const enter = () => {
+    if (!site.studentPreview) return setNotice(true);
+    setStudentName(name);
+    router.push("/students/resume");
+  };
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    enter();
+  };
+
+  return (
+    <main ref={root} className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+      <StudentBadge name={name} turned={hidden} />
+
+      <div className="flex flex-col px-5 py-8 sm:px-10 lg:py-10">
+        <Link href="/" className="inline-flex min-h-11 items-center self-start font-semibold text-brand-deep underline-offset-4 hover:underline">Back to home</Link>
+        <div className="mx-auto my-auto w-full max-w-[420px] py-6">
+          <h1 data-row className="text-[clamp(2.4rem,5vw,3.5rem)]">Student <em>login</em></h1>
+          <p data-row className="mt-3 text-lg text-slate">Log in to apply to companies hiring from NST.</p>
+
+          <button data-row type="button" onClick={enter} className="btn mt-8 w-full cursor-pointer border border-[#8793a3] bg-white hover:bg-brand-mist">
+            <Image src={googleG} alt="" className="size-5" />
+            Continue with Google
+          </button>
+          <p data-row className="my-6 flex items-center gap-4 text-slate before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">or use your email</p>
+
+          <form onSubmit={submit} className="grid gap-5">
+            <div data-row>
+              <label htmlFor="email" className="mb-2 block font-semibold">College email</label>
+              <input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => { setEmail(e.target.value); setNotice(false); }} className="field" />
+            </div>
+            <div data-row>
+              <label htmlFor="password" className="mb-2 block font-semibold">Password</label>
+              <div className="relative">
+                <input
+                  id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required
+                  onFocus={() => setHidden(true)} onBlur={() => setHidden(false)} className="field pr-20"
+                />
+                <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 min-w-16 cursor-pointer rounded-r-[14px] px-4 font-semibold text-brand-deep">
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+            </div>
+            <button data-row type="submit" className="btn btn-brand w-full cursor-pointer">Log in</button>
+          </form>
+
+          <div role="status">
+            {notice && (
+              <p ref={(el) => el?.scrollIntoView({ block: "nearest" })} className="mt-5 scroll-mb-6 rounded-2xl bg-[#fff1d1] px-5 py-4 leading-relaxed">
+                Student accounts aren’t open yet, so you can’t log in today. You can still <Link href="/#roles" className="font-semibold text-brand-deep underline underline-offset-4">see the skills each role needs</Link>.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
