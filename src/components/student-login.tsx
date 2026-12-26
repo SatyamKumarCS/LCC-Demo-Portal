@@ -50,6 +50,11 @@ export function StudentLogin() {
           <h1 data-row className="text-[clamp(2.4rem,5vw,3.5rem)]">Student <em>login</em></h1>
           <p data-row className="mt-3 text-lg text-slate">Log in to apply to companies hiring from NST.</p>
 
+          {site.studentPreview && (
+            <p data-row className="mt-6 rounded-2xl bg-brand-mist px-5 py-4 leading-relaxed">
+              <strong className="font-semibold">This is a demo.</strong> Log in with <span className="font-semibold wrap-anywhere">{site.demoEmail}</span> and any made-up password. Please don’t type a real one.
+            </p>
+          )}
           <button data-row type="button" onClick={enter} className="btn mt-8 w-full cursor-pointer border border-[#8793a3] bg-white hover:bg-brand-mist">
             <Image src={googleG} alt="" className="size-5" />
             Continue with Google

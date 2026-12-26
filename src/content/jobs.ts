@@ -28,7 +28,7 @@ export type Job = {
 export const jobs: Job[] = [];
 
 // Placeholder companies, used to try out the page. None of these jobs are real.
-export const sampleJobs: Job[] = process.env.NODE_ENV !== "development" ? [] : [
+export const sampleJobs: Job[] = process.env.NODE_ENV !== "development" && process.env.STUDENT_DEMO !== "on" ? [] : [
   {
     id: "sample-1", company: "Contoso Pay", role: "Machine Learning Intern", field: "AI and ML", type: "Internship", pay: "₹60,000 a month", city: "Bengaluru", mode: "Onsite",
     stack: ["Python", "SQL", "LangChain", "FastAPI"], closes: "2027-01-08T18:00+05:30", duration: "3 months", interview: "Online",

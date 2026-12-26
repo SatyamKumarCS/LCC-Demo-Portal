@@ -13,8 +13,10 @@ export const site = {
   reportsUrl: `${nst}/placement`,
   // Where "Student login" goes. The page is ready, but sign-in is not connected yet.
   studentLoginUrl: "/students",
-  // While developing, any email opens the student pages. The live site never does this.
-  studentPreview: process.env.NODE_ENV === "development",
+  // Any email opens the student pages, with sample data: while developing, or on a site built with
+  // STUDENT_DEMO=on. Turn the demo off before real students use the site.
+  studentPreview: process.env.NODE_ENV === "development" || process.env.STUDENT_DEMO === "on",
+  demoEmail: "asha.rao@example.com",
   // WhatsApp, Discord or other student group link. Leave empty until there is one.
   communityUrl: "",
   learnerVideoUrl: `${upload}/b77bb990e0a4406a9e196f736217eaa8.mp4`,

@@ -3,7 +3,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { site } from "@/content/site";
 
 const Ask = z.object({
   resume: z.string().max(20_000),
@@ -32,8 +31,8 @@ Tips: up to 5 short, specific pieces of advice about this resume that a rewrite 
 
 // Asks Claude for ways to improve a resume. The browser leaves out the student's personal details and links.
 export async function suggestImprovements(request: SuggestRequest): Promise<Suggestions | { error: string }> {
-  // Every call costs money, so this stays closed until students really sign in
-  if (!site.studentPreview) return { error: "This isn’t open yet." };
+  // Every call costs money, so this stays closed, on the demo too, until students really sign in
+  if (process.env.NODE_ENV !== "development") return { error: "This isn’t open yet." };
   const ask = Ask.safeParse(request);
   if (!ask.success) return { error: "This resume is too long to check. Shorten it and try again." };
   const { resume, lines, job, weak } = ask.data;

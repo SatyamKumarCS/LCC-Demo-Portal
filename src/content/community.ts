@@ -1,8 +1,8 @@
 import type { Comment, Post } from "@/lib/community";
 
 // Placeholder companies and people, used to try out the community page on your own computer.
-// None of these experiences are real. The check on NODE_ENV keeps them out of the live site's files.
-export const samplePosts: Post[] = process.env.NODE_ENV !== "development" ? [] : [
+// None of these experiences are real. The checks below keep them out of the live site's files, unless it is a demo.
+export const samplePosts: Post[] = process.env.NODE_ENV !== "development" && process.env.STUDENT_DEMO !== "on" ? [] : [
   {
     id: "sample-post-1", kind: "interview", title: "Contoso Pay, Machine Learning Intern: three rounds in one week", company: "Contoso Pay", role: "Machine Learning Intern", month: "2026-12", difficulty: "Medium", result: "Selected",
     rounds: [
@@ -35,7 +35,7 @@ export const samplePosts: Post[] = process.env.NODE_ENV !== "development" ? [] :
     author: "Sample Student Four", as: "student", at: Date.parse("2026-12-26T21:10+05:30"), votes: 3,
   },
 ];
-export const sampleComments: Comment[] = process.env.NODE_ENV !== "development" ? [] : [
+export const sampleComments: Comment[] = process.env.NODE_ENV !== "development" && process.env.STUDENT_DEMO !== "on" ? [] : [
   { id: "sample-comment-1", post: "sample-post-1", author: "Sample Student Four", text: "Was the SQL query timed separately?", at: Date.parse("2026-12-26T19:20+05:30") },
   { id: "sample-comment-2", post: "sample-post-1", author: "Sample Student", text: "No, it was part of the same 60 minutes.", at: Date.parse("2026-12-26T19:42+05:30") },
   { id: "sample-comment-3", post: "sample-post-5", author: "Sample Teacher", text: "Revise C++ first. Know what a ROS node and a topic are.", at: Date.parse("2026-12-26T22:05+05:30") },

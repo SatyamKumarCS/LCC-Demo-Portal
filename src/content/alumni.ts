@@ -16,9 +16,9 @@ export type Alum = {
 // While it is empty, the samples below show on your own computer only.
 export const alumni: Alum[] = [];
 
-// Made-up people, so the page can be tried on your own computer. The check on NODE_ENV keeps them out
+// Made-up people, so the page can be tried on your own computer. The checks below keep them out
 // of the live site's files. Their emails go nowhere, and LinkedIn opens its home page.
-export const sampleAlumni: Alum[] = process.env.NODE_ENV !== "development" ? [] : ([
+export const sampleAlumni: Alum[] = process.env.NODE_ENV !== "development" && process.env.STUDENT_DEMO !== "on" ? [] : ([
   ["One", "Contoso Pay", "Machine Learning Engineer", "AI and Machine Learning", "Rishihood University", "2021-2025"],
   ["Two", "Northwind Labs", "Full Stack Developer", "Computer Science", "Rishihood University", "2022-2026"],
   ["Three", "Tailspin Media", "Data Analyst", "Data Science", "Ajeenkya DY Patil University", "2022-2026"],

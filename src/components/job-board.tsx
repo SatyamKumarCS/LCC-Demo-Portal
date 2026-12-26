@@ -435,7 +435,7 @@ export function JobBoard({ jobs, sample }: { jobs: Job[]; sample: boolean }) {
         ))}
       </div>
       <div className="flex min-h-0 flex-1 flex-col p-5 lg:min-h-fit">
-        {sample && <p className="mb-4 rounded-lg bg-[#fff0cc] px-4 py-2 text-[#7a4100]">These are sample jobs from made-up companies, so you can try the page. Add real ones in src/content/jobs.ts.</p>}
+        {sample && <p className="mb-4 rounded-lg bg-[#fff0cc] px-4 py-2 text-[#7a4100]">These are sample jobs from made-up companies, so you can try the page.</p>}
         {now > 0 && (tab === "mine"
           ? <Applications rows={rows} sample={sample} onOpen={setOpenId} onBrowse={() => setTab("easy")} />
           : <Openings key={tab} title={tab === "abroad" ? "Take your work outside India" : "Find a role that fits your resume"} resumeName={resumeName} rows={rows.filter((r) => !!r.job.country === (tab === "abroad"))} ready={ready} onOpen={setOpenId} none={tab === "abroad" ? "No international openings right now" : "No openings right now"} />)}
