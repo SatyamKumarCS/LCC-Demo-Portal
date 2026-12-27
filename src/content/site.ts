@@ -16,7 +16,7 @@ export const site = {
   // Any email opens the student pages, with sample data: while developing, or on a site built with
   // STUDENT_DEMO=on. Turn the demo off before real students use the site.
   studentPreview: process.env.NODE_ENV === "development" || process.env.STUDENT_DEMO === "on",
-  demoEmail: "asha.rao@example.com",
+  demoEmail: "asha.rao2024@rishihood.example.com",
   // WhatsApp, Discord or other student group link. Leave empty until there is one.
   communityUrl: "",
   learnerVideoUrl: `${upload}/b77bb990e0a4406a9e196f736217eaa8.mp4`,
@@ -158,6 +158,14 @@ export const campuses = [
   ["Ajeenkya DY Patil University", "Pune"],
   ["S-VYASA University", "Bengaluru"],
   ["St. Mary’s University", "Hyderabad"],
+];
+
+// The part of a university email that names the college. Check these against the addresses students really have.
+export const collegeDomains: [label: string, college: string][] = [
+  ["rishihood", "Rishihood University"],
+  ["adypu", "Ajeenkya DY Patil University"],
+  ["svyasa", "S-VYASA University"],
+  ["stmarys", "St. Mary’s University"],
 ];
 
 // Shown around the tiles in the hero.

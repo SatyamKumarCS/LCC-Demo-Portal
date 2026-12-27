@@ -1,9 +1,15 @@
+import { fullName, personal, useDraft } from "@/lib/resume-draft";
 import { createSaved } from "@/lib/saved";
 
 // The student's name, remembered in this browser until real accounts exist.
 const saved = createSaved("lcc-student", "");
 export const useStudentName = saved.use;
 export const setStudentName = saved.write;
+// Or the name on their resume, if they never gave one
+export function useFullName() {
+  const draft = useDraft();
+  return useStudentName() || fullName(personal(draft, ""));
+}
 
 export const initialsOf = (name: string) => name.split(" ").map((n) => n[0]).join("").slice(0, 2);
 

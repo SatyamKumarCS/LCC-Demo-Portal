@@ -13,6 +13,7 @@ Public site and student portal for the Newton School of Technology placement cel
 - `src/content/team.ts` holds the team. **These twenty people are sample data**: replace them, then set `sampleTeam` to `false`
 - `src/content/jobs.ts` holds the openings on the student job board
 - `src/content/alumni.ts` holds the alumni directory
+- `src/content/portal.ts` holds **sample** milestones, contests and events, and `src/content/year-guide.ts` the advice for each academic year
 - `src/content/support.ts` holds the help answers and concern topics
 
 ## Code
@@ -24,4 +25,4 @@ Public site and student portal for the Newton School of Technology placement cel
 - `src/components/motion/` holds the GSAP setup and scroll scenes. The markup is always the finished state, so the page works without motion
 - `src/components/webgl/` holds the shaders
 - `src/components/ui/` holds the pieces both sides share
-- `src/lib/` holds saved student data, resume scoring, job matching and the next-step logic
+- `src/lib/` holds saved student data, resume scoring and job matching. `src/lib/portal-backend.ts` is the one place that reads milestones and saves registrations. **Connect the Newton portal there**; it uses sample data and cookies until then. `src/lib/university-email.ts` reads batch and college from the login email; the college names it knows are `collegeDomains` in `src/content/site.ts`

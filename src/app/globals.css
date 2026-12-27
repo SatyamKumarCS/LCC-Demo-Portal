@@ -74,7 +74,7 @@
   animation-play-state: paused !important;
 }
 /* These play once, so pausing them would hide what they reveal */
-[data-motion="paused"] :is(.grow-in, .slot-in, .role-loader, .role-tile, .role-names ul) { animation: none !important; }
+[data-motion="paused"] :is(.grow-in, .slot-in, .role-loader, .role-tile, .role-names ul, .tower-block) { animation: none !important; }
 
 @utility wrap {
   width: 100%;
@@ -379,6 +379,67 @@
     overflow: hidden;
     line-height: var(--line);
     & ul { animation: role-roll 3.6s var(--ease-place) infinite; }
+  }
+}
+
+/* Milestone towers: low stacks of real 3D slabs seen from above, without perspective, so each stands over
+   its label. A slab is a glass box that fills with colour: --fill, from 0 to 1.
+   --turn follows the pointer; --spin opens the tower being looked at. */
+@keyframes tower-drop { from { translate: 0 -90px; opacity: 0; } }
+@layer components {
+  .tower {
+    --s: 42px;
+    --h: 11px;
+    --gap: 3px;
+    position: relative;
+    display: block;
+    width: var(--s);
+    height: calc(var(--count) * (var(--h) + var(--gap)));
+    transform-style: preserve-3d;
+    transform: rotateX(-26deg) rotateY(calc(-40deg + var(--turn, 0deg) + var(--spin, 0deg)));
+    transition: transform 0.7s var(--ease-glide);
+    @container (width >= 36rem) { --s: 76px; --h: 17px; --gap: 4px; }
+  }
+  .tower-link:is(:hover, :focus-visible) .tower { --spin: 90deg; --open: 3px; }
+  .tower-block {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: var(--s);
+    height: var(--h);
+    transform-style: preserve-3d;
+    transform: translateY(calc(var(--i) * -1 * (var(--h) + var(--gap) + var(--open, 0px))));
+    transition: transform 0.5s var(--ease-glide);
+    animation: tower-drop 0.7s var(--at) cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+    & > span {
+      --face: var(--tone);
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, var(--face) calc(var(--fill) * 100%), rgb(255 255 255 / 0.16) 0);
+      backface-visibility: hidden;
+    }
+    & > .tower-front { transform: translateZ(calc(var(--s) / 2)); }
+    & > .tower-back { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+    & > .tower-right { --face: color-mix(in srgb, var(--tone) 72%, var(--color-ink)); transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+    & > .tower-left { --face: color-mix(in srgb, var(--tone) 72%, var(--color-ink)); transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+    /* The surface of the colour, so a part-filled slab looks part full */
+    & > .tower-top {
+      inset: calc((var(--h) - var(--s)) / 2) 0;
+      background: color-mix(in srgb, var(--tone) 78%, white);
+      transform: rotateX(90deg) translateZ(calc(var(--h) * (var(--fill) - 0.5)));
+    }
+    /* Milestones still to start are clear glass */
+    &[data-empty] > span { background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28); }
+    &[data-empty] > .tower-top { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); }
+  }
+  .tower-floor {
+    position: absolute;
+    bottom: calc(var(--s) * -0.62);
+    left: calc(var(--s) * -0.12);
+    width: calc(var(--s) * 1.24);
+    height: calc(var(--s) * 1.24);
+    background: rgb(0 26 61 / 0.35);
+    transform: rotateX(90deg);
   }
 }
 

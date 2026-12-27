@@ -5,15 +5,18 @@ import Link from "next/link";
 import { useRef, useSyncExternalStore, type FormEvent } from "react";
 import { nstLogo } from "@/content/images";
 import { site } from "@/content/site";
-import { useNextStep } from "@/lib/next-step";
-import { fullName, personal, useDraft } from "@/lib/resume-draft";
-import { initialsOf, setStudentName, useStudentName } from "@/lib/student";
+import { batchName, yearName } from "@/lib/academic-year";
+import { usePortal } from "@/lib/portal";
+import { initialsOf, setStudentName, useFullName } from "@/lib/student";
 
 // At the bottom of the side menu. On phones they are in the account menu, as the bottom bar is full.
 export const SUPPORT = [
   { href: "/students/concern", label: "Share a Concern", icon: <path d="M12 3l7.5 2.5v5.7c0 4.6-3 8-7.5 9.8-4.5-1.8-7.5-5.2-7.5-9.8V5.5zM12 8v4.5M12 15.8v.01" /> },
   { href: "/students/help", label: "Help & Support", icon: <><circle cx="12" cy="12" r="9" /><path d="M9.7 9.6a2.4 2.4 0 1 1 3.5 2.1c-.8.4-1.2.9-1.2 1.8M12 16.5v.01" /></> },
 ];
+
+// In the side menu on wide screens, and in the account menu on phones
+export const ALUMNI = { href: "/students/alumni", label: "Alumni", icon: <><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 20c.4-4 3-6 6.5-6s6.1 2 6.5 6M16 5.3a3.5 3.5 0 0 1 0 6.4M18.5 14.7c1.8.9 2.8 2.7 3 5.3" /></> };
 
 // Follows the student's own clock
 const greeting = () => {
@@ -27,11 +30,9 @@ const everyMinute = (check: () => void) => {
 
 export function PortalHeader({ onLogOut }: { onLogOut: () => void }) {
   const hello = useSyncExternalStore(everyMinute, greeting, () => "");
-  const draft = useDraft();
-  const saved = useStudentName();
-  const name = saved || fullName(personal(draft, ""));
+  const name = useFullName();
+  const student = usePortal().portal?.student;
   const first = name.split(" ")[0];
-  const next = useNextStep().text;
   const menu = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
 
@@ -56,7 +57,7 @@ export function PortalHeader({ onLogOut }: { onLogOut: () => void }) {
             <span className="truncate"><span className="max-sm:hidden">{hello || "Welcome"}</span><span className="sm:hidden">{first ? "Hi" : "Welcome"}</span>{first && <>, {first}</>}</span>
             {hello && !first && <button type="button" popoverTarget="account" className="min-h-7 shrink-0 cursor-pointer rounded-full bg-ink px-3 text-[13px] leading-5 font-[550] text-white hover:bg-brand-deep max-sm:hidden">Add your name</button>}
           </p>
-          <p className="line-clamp-2 leading-5 text-slate max-sm:text-xs max-sm:leading-4 sm:line-clamp-1">{next}</p>
+          <p className="line-clamp-2 leading-5 text-slate max-sm:text-xs max-sm:leading-4 sm:line-clamp-1">{student ? <>{yearName(student.year)}, <span className="whitespace-nowrap">{batchName(student.batch)}</span></> : site.name}</p>
         </div>
       </div>
 
@@ -78,7 +79,7 @@ export function PortalHeader({ onLogOut }: { onLogOut: () => void }) {
           </div>
         </form>
         <div className="mt-3 grid gap-1 border-t border-line pt-3 lg:hidden">
-          {SUPPORT.map((s) => (
+          {[ALUMNI, ...SUPPORT].map((s) => (
             <Link key={s.href} href={s.href} scroll={false} onClick={() => menu.current?.hidePopover()} className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-[550] hover:bg-paper">
               <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">{s.icon}</svg>{s.label}
             </Link>

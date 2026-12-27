@@ -1,8 +1,5 @@
 # LCC redesign: direction and plan
 
-Reference: [loopsii.com](https://loopsii.com/), studied on 1440×900 and 375×812.
-Status: this file was written before the build. "Build log" at the end records what changed on the way.
-
 ## 1. What LCC is
 
 The Learner Career Council is the placement cell of Newton School of Technology.
@@ -99,12 +96,15 @@ never for information that appears nowhere else.
 ## 5. Student portal
 
 New **Overview** at `/students/overview`, the first page after login. Everything on it comes from data the
-portal already has; nothing is invented.
+portal already has. Milestones and events are samples until the Newton portal is connected in
+`lib/portal-backend.ts`. The job and progress blocks share one place, one shown at a time, to keep the page short.
 
 | Block | Question it answers | Form | Source |
 |---|---|---|---|
-| Next step | What should I do now? | one large card | resume, applications, prep |
-| Resume score | Is my resume ready? | one hero figure and its parts | `checkResume` |
+| Profile and milestones | Who am I here, and where am I in each domain? | profile card, five 3D milestone towers (CSS only) | `usePortal` |
+| Contests and events | What can I join? | cards with a register button | `usePortal`, `register` |
+| Calendar and activity | What is coming up? | month grid and a short list | `usePortal`, `jobs` |
+| Year guide | What matters this year? | tips and people for the academic year | `year-guide.ts` |
 | Applications | Where do I stand? | stage pipeline | `useApplications` |
 | Match by job | Where do I fit best? | sorted bars, one hue | `matchJob` |
 | Closing soon | What am I about to miss? | dated timeline | `jobs` |

@@ -15,7 +15,7 @@ const settle = { rotation: 0, duration: 3.2, ease: "elastic.out(1.1, 0.22)", ove
 
 // The blue panel with a student ID badge on a lanyard. Decoration only: hidden from screen readers.
 // `turned` shows the back of the badge.
-export function StudentBadge({ name, turned }: { name: string; turned: boolean }) {
+export function StudentBadge({ name, detail, turned }: { name: string; detail: string; turned: boolean }) {
   const swing = useRef<HTMLDivElement>(null);
   const held = useRef(false);
 
@@ -65,7 +65,7 @@ export function StudentBadge({ name, turned }: { name: string; turned: boolean }
                 )}
               </div>
               <p className="mt-2.5 truncate text-[17px] leading-tight font-semibold tracking-tight lg:mt-5 lg:text-[26px]">{name || "Your name"}</p>
-              <p className="truncate text-[12px] text-slate lg:mt-1 lg:text-base">NST learner</p>
+              <p className="truncate text-[12px] text-slate lg:mt-1 lg:text-base">{detail || "NST learner"}</p>
             </div>
             <div className={`${face} grid rotate-y-180 place-items-center bg-navy! text-center text-white`}>
               <p className="text-lg leading-tight font-semibold lg:text-3xl">Learner<br />Career<br />Council</p>

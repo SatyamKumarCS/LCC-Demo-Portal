@@ -11,7 +11,12 @@ import { StudentBadge } from "@/components/portal/student-badge";
 import { CtaParts } from "@/components/ui/arrow-link";
 import { RoleLoader } from "@/components/ui/role-loader";
 import { site } from "@/content/site";
+import { signIn } from "@/app/students/portal";
+import { batchName, yearName, yearOf } from "@/lib/academic-year";
+import { useNow } from "@/lib/now";
+import { change } from "@/lib/portal";
 import { nameFrom, setStudentName } from "@/lib/student";
+import { cleanEmail, readEmail } from "@/lib/university-email";
 
 gsap.registerPlugin(useGSAP);
 
@@ -27,6 +32,9 @@ export function StudentLogin() {
   const [entering, setEntering] = useState(false);
 
   const name = nameFrom(email);
+  const now = useNow();
+  const { batch, college } = readEmail(email, now);
+  const found = [batch && `${yearName(yearOf(batch, now))}, ${batchName(batch)}`, college].filter(Boolean).join(", ");
 
   useGSAP(() => {
     gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
@@ -44,11 +52,17 @@ export function StudentLogin() {
   // Next keeps this page's state after leaving. Reset it, or coming back would log in again.
   useEffect(() => () => setEntering(false), []);
 
-  // TODO: replace with the real sign-in. Nothing typed here is sent anywhere.
+  // TODO: replace with the real sign-in. Only the email goes to our server, to fill in the profile. The password goes nowhere.
   const enter = () => {
     if (!site.studentPreview) return setNotice(true);
-    setStudentName(name);
+    // Google will give us the email once it is connected. Until then both ways in need it typed.
+    if (!(document.getElementById("email") as HTMLInputElement).reportValidity()) return;
     setEntering(true);
+    change(async () => {
+      const result = await signIn(email);
+      if (!("same" in result)) setStudentName(name);
+      return result;
+    });
   };
   const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -58,7 +72,7 @@ export function StudentLogin() {
   return (
     <>
     <main ref={root} inert={entering} className="grid min-h-dvh lg:grid-cols-[1.15fr_1fr]">
-      <StudentBadge name={name} turned={hidden} />
+      <StudentBadge name={name} detail={batch ? batchName(batch) : ""} turned={hidden} />
 
       <div className="flex flex-col px-5 py-8 sm:px-10 lg:py-10">
         <Link href="/" className="inline-flex min-h-11 items-center self-start font-semibold text-brand-deep underline-offset-4 hover:underline">Back to home</Link>
@@ -80,7 +94,8 @@ export function StudentLogin() {
           <form onSubmit={submit} className="grid gap-5">
             <div data-row>
               <label htmlFor="email" className="mb-2 block font-semibold">College email</label>
-              <input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => { setEmail(e.target.value); setNotice(false); }} className="field" />
+              <input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => { setEmail(cleanEmail(e.target.value)); setNotice(false); }} aria-describedby="email-found" className="field" />
+              <p id="email-found" className="mt-2 min-h-6 text-[15px] leading-6 text-slate">{found || "Your name, batch and college are filled in from it."}</p>
             </div>
             <div data-row>
               <label htmlFor="password" className="mb-2 block font-semibold">Password</label>
