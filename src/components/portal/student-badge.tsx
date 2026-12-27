@@ -5,7 +5,7 @@ import gsap from "gsap";
 import Image from "next/image";
 import { useRef, type PointerEvent } from "react";
 import { nstLogo } from "@/content/images";
-import { site } from "@/content/site";
+import { ShaderCanvas } from "@/components/webgl/shader-canvas";
 import { initialsOf } from "@/lib/student";
 
 gsap.registerPlugin(useGSAP);
@@ -47,10 +47,10 @@ export function StudentBadge({ name, turned }: { name: string; turned: boolean }
       onPointerLeave={release}
       className="relative h-[330px] overflow-hidden bg-brand-deep select-none lg:sticky lg:top-0 lg:h-dvh"
     >
-      <p className="absolute inset-x-0 bottom-[-.14em] text-center text-[43vw] leading-[.8] font-bold tracking-[-.06em] text-brand lg:text-[24vw]">{site.short}</p>
+      <ShaderCanvas shader="solids" />
       <div ref={swing} className="absolute inset-x-0 top-0 mx-auto w-[170px] origin-top lg:w-[290px]">
         <div className="mx-auto h-[36px] w-5 bg-navy lg:h-[max(90px,calc(50dvh-240px))] lg:w-7" />
-        <div className="mx-auto h-5 w-9 rounded-b-md bg-[#c5cfdb] lg:h-7 lg:w-12" />
+        <div className="mx-auto h-5 w-9 rounded-b-md bg-rule lg:h-7 lg:w-12" />
         <div
           onPointerDown={(e) => { if (e.pointerType === "mouse") held.current = true; }}
           className="mt-[-4px] h-[236px] cursor-grab perspective-[1200px] active:cursor-grabbing lg:h-[410px]"

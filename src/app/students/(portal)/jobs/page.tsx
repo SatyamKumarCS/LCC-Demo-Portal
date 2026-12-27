@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { JobBoard } from "@/components/job-board";
-import { PageBar } from "@/components/portal-frame";
+import { Suspense } from "react";
+import { JobBoard } from "@/components/portal/job-board";
+import { PageBar } from "@/components/portal/portal-frame";
 import { jobs, sampleJobs } from "@/content/jobs";
 import { site } from "@/content/site";
+import Loading from "../loading";
 
 export const metadata: Metadata = { title: `Job board | ${site.name}` };
 
@@ -11,7 +13,7 @@ export default function JobsPage() {
   return (
     <>
       <PageBar title="Job board" />
-      <JobBoard jobs={sample ? sampleJobs : jobs} sample={sample} />
+      <Suspense fallback={<Loading />}><JobBoard jobs={sample ? sampleJobs : jobs} sample={sample} /></Suspense>
     </>
   );
 }

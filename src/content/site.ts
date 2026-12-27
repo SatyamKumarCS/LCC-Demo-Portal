@@ -22,13 +22,16 @@ export const site = {
   learnerVideoUrl: `${upload}/b77bb990e0a4406a9e196f736217eaa8.mp4`,
 };
 
+// Links with a # are sections of the home page
 export const nav = [
-  { label: "Results", id: "results", inHeader: true },
-  { label: "Roles", id: "roles", inHeader: true },
-  { label: "Feedback", id: "feedback", inHeader: false },
-  { label: "Achievements", id: "achievements", inHeader: true },
-  { label: "How it works", id: "hire", inHeader: true },
-  { label: "Collaborate", id: "collaborate", inHeader: false },
+  { label: "Results", href: "/#results", inHeader: true },
+  { label: "Roles", href: "/#roles", inHeader: false },
+  { label: "Achievements", href: "/achievements", inHeader: true },
+  { label: "Feedback", href: "/#feedback", inHeader: false },
+  { label: "How it works", href: "/#hire", inHeader: true },
+  { label: "Team", href: "/team", inHeader: true },
+  { label: "Collaborate", href: "/#collaborate", inHeader: false },
+  { label: "Campuses", href: "/#campuses", inHeader: false },
 ];
 
 // Learners named on the college website, with where they interned.
@@ -44,20 +47,10 @@ export const interns: [name: string, company: string][] = [
   ["Adarsh Priydarshi", "NextYou"],
 ];
 
-// The third scrolling row shows the same learners in a different order.
-export const internRowThree = [
-  "Sahil Singh", "Swarnim Balpande", "Tanima Samanta", "Vinayak Mohakud",
-  "Sourya", "Sumit Kumar Nayak", "Anishka Khurana", "Himanshu Mishra",
-  "Jatin Bisen", "Pushkar Gupta", "Angelo Nelson", "Vedansha Srivastava",
-  "Sayuri Janbandhu", "Manik Tyagi", "Pratik Kumar Pan", "Arun Kumar",
-  "Koyna Arya", "Devendra Mishra", "Nitin Sahu", "Ananya Pandey",
-  "Birajit Saikia", "Adarsh Priydarshi", "Abhay Pratap Yadav", "Manthan Subhash Ziman",
-  "Parth Singh",
-];
-
+// Share in paid internships by their second year, and monthly stipends in rupees
 export const batches = [
-  { name: "Batch 2024-2028, ADYPU Pune", rate: "98.3%", highest: "₹ 1,90,000", average: "₹ 23,149" },
-  { name: "Batch 2023-2027, RU, Sonipat", rate: "93%", highest: "₹ 1,25,000", average: "₹ 23,619" },
+  { name: "Batch 2024-2028", campus: "ADYPU, Pune", rate: 98.3, highest: 190000, average: 23149, note: "30% in AI roles. Live tracking." },
+  { name: "Batch 2023-2027", campus: "RU, Sonipat", rate: 93, highest: 125000, average: 23619, note: "" },
 ];
 
 // `learner` is optional: someone who did this job, and what they made. Their photo comes from
@@ -66,27 +59,28 @@ export const batches = [
 export const roles: {
   name: string;
   short: string;
-  skills: string[];
+  skills: string[]; // also used to match students with openings
+  more: string[]; // shown with the rest on the skills wall
   learner?: { name: string; role: string; built: string };
 }[] = [
   {
     name: "Software development", short: "Software",
-    skills: ["DSA", "Python", "Node.js", "React", "HTML", "CSS"],
+    skills: ["DSA", "Python", "Node.js", "React", "HTML", "CSS"], more: ["Java", "C++", "JavaScript", "Git", "GitHub", "Linux", "OOP", "DBMS", "Operating systems", "Computer networks", "Unit testing"],
     learner: { name: "Murali Madhav", role: "SDE intern, Zuvees", built: "Built a live analytics dashboard for the company’s operations team in Dubai." },
   },
   {
     name: "AI and machine learning", short: "AI and ML",
-    skills: ["Python", "NLP", "GenAI", "AI integration", "AI modelling"],
+    skills: ["Python", "NLP", "GenAI", "AI integration", "AI modelling"], more: ["Machine learning", "Deep learning", "PyTorch", "TensorFlow", "Hugging Face", "LangChain", "RAG", "AI agents", "Prompt engineering", "Computer vision", "NumPy", "Pandas"],
     learner: { name: "Kartik Reddy", role: "AI developer intern, IIT Roorkee", built: "Built an AI system that recommends welfare schemes, designed for over 260 million users." },
   },
-  { name: "Full-stack development", short: "Full-stack", skills: ["MERN stack", "React", "Node.js", "Prisma", "HTML", "CSS"] },
+  { name: "Full-stack development", short: "Full-stack", skills: ["MERN stack", "React", "Node.js", "Prisma", "HTML", "CSS"], more: ["JavaScript", "TypeScript", "Next.js", "Express", "Tailwind CSS", "PostgreSQL", "REST APIs", "Docker", "GitHub"] },
   {
     name: "Frontend development", short: "Frontend",
-    skills: ["React", "Design systems", "HTML", "CSS"],
+    skills: ["React", "Design systems", "HTML", "CSS"], more: ["JavaScript", "TypeScript", "Next.js", "Tailwind CSS", "Redux", "Figma", "Accessibility", "Web performance", "Responsive design"],
     learner: { name: "Rachit Kumar", role: "Frontend intern, Sarvam", built: "Built user interfaces from scratch for the company’s flagship product." },
   },
-  { name: "Backend development", short: "Backend", skills: ["Python", "Node.js", "DSA", "MongoDB", "API integration"] },
-  { name: "Product", short: "Product", skills: ["Data analytics", "Power BI", "Problem solving", "System design"] },
+  { name: "Backend development", short: "Backend", skills: ["Python", "Node.js", "DSA", "MongoDB", "API integration"], more: ["Java", "SQL", "PostgreSQL", "Redis", "REST APIs", "GraphQL", "Microservices", "Docker", "Kubernetes", "AWS", "CI/CD"] },
+  { name: "Product", short: "Product", skills: ["Data analytics", "Power BI", "Problem solving", "System design"], more: ["SQL", "Excel", "Figma", "User research", "Wireframing", "A/B testing", "Product strategy", "Roadmapping"] },
 ];
 
 // Free places to practise each skill, shown on the student Preparation page
@@ -146,11 +140,11 @@ export const formats = [
 ];
 
 export const steps = [
-  "Register for free",
-  "Share your role requirements",
-  "Get curated profiles",
-  "Interview and hire",
-  "Onboard your new team members",
+  { title: "Register for free", text: "One short form with your work email." },
+  { title: "Share your role requirements", text: "Skills, dates, location and stipend." },
+  { title: "Get curated profiles", text: "Learners picked to match the role." },
+  { title: "Interview and hire", text: "You run the interviews and make the call." },
+  { title: "Onboard your new team members", text: "They take the open slot and start building." },
 ];
 
 export const collaborate = [
@@ -166,19 +160,10 @@ export const campuses = [
   ["St. Mary’s University", "Hyderabad"],
 ];
 
-// Hero: floating facts and the previews inside the two entry cards.
+// Shown around the tiles in the hero.
 export const facts = [
-  { strong: "98.3%", rest: "paid internships" },
+  { strong: "98.3%", rest: "of one batch in paid internships by their second year" },
   { strong: "150+ companies", rest: "hiring interns" },
   { strong: "India #4", rest: "WorldQuant IQC 2026" },
-];
-
-export const learnerPreview = [
-  { name: "Swarnim Balpande", meta: "Emergent", status: "Intern" },
-  { name: "Manik Tyagi", meta: "GOQII", status: "Intern" },
-];
-
-export const rolePreview = [
-  { mark: "AI", name: "AI and machine learning", meta: "Python, NLP, GenAI", status: "Internship" },
-  { mark: "FS", name: "Full-stack development", meta: "MERN stack, Prisma", status: "Internship" },
+  { strong: "Four campuses", rest: "Delhi NCR, Pune, Bengaluru and Hyderabad" },
 ];

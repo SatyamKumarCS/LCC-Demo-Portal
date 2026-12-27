@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { PortalFrame } from "@/components/portal-frame";
+import { PortalFrame } from "@/components/portal/portal-frame";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = { robots: { index: false } };

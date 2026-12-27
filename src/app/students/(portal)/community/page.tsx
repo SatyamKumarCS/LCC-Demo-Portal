@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import play from "@/assets/gsoc/play.svg";
-import { Community } from "@/components/community";
-import { PageBar } from "@/components/portal-frame";
-import { VideoButton } from "@/components/video-button";
+import { Community } from "@/components/portal/community";
+import { PageBar } from "@/components/portal/portal-frame";
+import { VideoButton } from "@/components/ui/video-button";
 import { gsocPosters } from "@/content/images";
 import { gsocVideos, site } from "@/content/site";
+import Loading from "../loading";
 
 export const metadata: Metadata = { title: `Community | ${site.name}` };
 
@@ -16,9 +17,9 @@ export default function CommunityPage() {
       <PageBar title="Community">
         {site.communityUrl && <a href={site.communityUrl} className="p-btn ml-auto">Join the group</a>}
       </PageBar>
-      <Suspense>
+      <Suspense fallback={<Loading />}>
         <Community>
-          <section aria-labelledby="stories" className="min-w-0 rounded-2xl bg-white p-5 shadow-[inset_0_0_0_1px_#e1e5ea]">
+          <section aria-labelledby="stories" className="min-w-0 rounded-2xl bg-white p-5">
             <h2 id="stories" className="text-base leading-6 font-[650]">Watch learner stories</h2>
             <ul className="mt-3 flex gap-4 overflow-x-auto xl:grid xl:gap-3">
               {gsocVideos.map((v, i) => (

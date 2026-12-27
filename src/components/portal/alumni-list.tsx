@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
-import { Pick } from "@/components/pick";
+import { Pick } from "@/components/portal/pick";
 import type { Alum } from "@/content/alumni";
 import { campusPhotos, companyLogos } from "@/content/images";
 import { campuses } from "@/content/site";
@@ -18,7 +18,7 @@ const campusOf = (name?: string) => {
   return i < 0 ? null : { photo: campusPhotos[i], city: campuses[i][1] };
 };
 // Initials take these in turn
-const COLOURS = ["bg-brand-deep text-white", "bg-navy text-white", "bg-amber text-navy", "bg-[#0b7a5b] text-white"];
+const COLOURS = ["bg-brand-deep text-white", "bg-navy text-white", "bg-amber text-navy", "bg-good text-white"];
 
 const Icon = ({ children, className = "size-5" }: { children: ReactNode; className?: string }) => (
   <svg aria-hidden viewBox="0 0 24 24" className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
@@ -30,7 +30,7 @@ function Card({ person, colour }: { person: Alum; colour: string }) {
   const logo = companyLogos.find((c) => c.name.toLowerCase() === person.company.toLowerCase())?.logo;
   const action = "flex min-h-12 flex-1 items-center justify-center gap-2 font-[600] -outline-offset-3 transition-colors";
   return (
-    <li className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white shadow-[inset_0_0_0_1px_#e1e5ea] transition duration-300 hover:shadow-[inset_0_0_0_1px_#8fc1ff,0_16px_32px_-16px_#00245240] motion-safe:hover:-translate-y-0.5 motion-safe:starting:translate-y-3 motion-safe:starting:opacity-0">
+    <li className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white transition duration-300 hover:shadow-[inset_0_0_0_1px_#8fc1ff,0_16px_32px_-16px_#00245240] motion-safe:hover:-translate-y-0.5 motion-safe:starting:translate-y-3 motion-safe:starting:opacity-0">
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-start gap-4">
           {person.photo
@@ -38,21 +38,21 @@ function Card({ person, colour }: { person: Alum; colour: string }) {
             : <span aria-hidden className={`grid size-16 shrink-0 place-items-center rounded-2xl text-xl font-[650] ${colour}`}>{initialsOf(person.name)}</span>}
           <div className="min-w-0 flex-1 wrap-anywhere">
             <h3 className="text-lg leading-6 font-[650]">{person.name}</h3>
-            <p className="mt-0.5 text-[15px] leading-5 text-[#434a57]">{person.role}</p>
+            <p className="mt-0.5 text-[15px] leading-5 text-slate">{person.role}</p>
             <p className="mt-2 flex items-center gap-2 leading-5 font-[600]">
               {logo
                 ? <Image src={logo} alt="" className="size-6 shrink-0 rounded object-contain" />
-                : <Icon className="size-[18px] text-brand"><path d="M4 20V5.5L13 3v17M13 9h7v11M3 20h18M7.5 8.5h2M7.5 12h2M7.5 15.5h2M16.5 13v.01M16.5 16.5v.01" /></Icon>}
+                : <Icon className="size-[18px] text-brand-deep"><path d="M4 20V5.5L13 3v17M13 9h7v11M3 20h18M7.5 8.5h2M7.5 12h2M7.5 15.5h2M16.5 13v.01M16.5 16.5v.01" /></Icon>}
               {person.company}
             </p>
           </div>
         </div>
         {(person.branch || person.batch || person.campus) && (
           <div className="mt-auto pt-5">
-            <div className="flex items-center gap-3 border-t border-[#edeff3] pt-4">
+            <div className="flex items-center gap-3 border-t border-line pt-4">
               {campus && <Image src={campus.photo} alt="" className="h-10 w-14 shrink-0 rounded-lg object-cover" />}
-              <div className="min-w-0 text-[13px] leading-5 wrap-anywhere text-[#5b6271]">
-                <p className="font-[550] text-[#16191d]">{[person.branch, person.batch].filter(Boolean).join(", ")}</p>
+              <div className="min-w-0 text-[13px] leading-5 wrap-anywhere text-slate">
+                <p className="font-[550] text-ink">{[person.branch, person.batch].filter(Boolean).join(", ")}</p>
                 <p>{person.campus}</p>
               </div>
             </div>
@@ -60,9 +60,9 @@ function Card({ person, colour }: { person: Alum; colour: string }) {
         )}
       </div>
       {(person.email || linkedin) && (
-        <div className="flex divide-x divide-[#e1e5ea] border-t border-[#e1e5ea]">
+        <div className="flex divide-x divide-line border-t border-line">
           {person.email && (
-            <a href={`mailto:${person.email}`} title={person.email} className={`${action} hover:bg-[#f6f7f9]`}>
+            <a href={`mailto:${person.email}`} title={person.email} className={`${action} hover:bg-paper`}>
               <Icon className="size-[18px]"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></Icon>Email<span className="sr-only"> {person.name}</span>
             </a>
           )}
@@ -101,19 +101,19 @@ export function AlumniList({ people }: { people: Alum[] }) {
   return (
     <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[264px_minmax(0,1fr)] xl:gap-x-7">
       <div className="min-w-0 xl:col-start-2">
-        <h2 className="text-[26px] leading-8 font-[650] tracking-[-0.01em] text-balance sm:text-[30px] sm:leading-9">Talk to someone who’s been in your seat</h2>
+        <h2 className="text-[22px] leading-7 font-semibold text-balance">Talk to someone who’s been in your seat</h2>
         <div className="relative mt-4">
           <Icon className="pointer-events-none absolute top-1/2 left-5 size-[22px] -translate-y-1/2 text-brand-deep"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></Icon>
-          <input type="search" aria-label="Search name, company or role" placeholder="Search name, company or role" value={query} onChange={(e) => setQuery(e.target.value)} className="h-14 w-full rounded-2xl border border-[#c6cedb] bg-white pr-5 pl-[52px] text-base text-ellipsis transition-shadow outline-none placeholder:text-[#6b7385] hover:border-brand focus:border-brand focus:shadow-[0_0_0_4px_#0673f92e]" />
+          <input type="search" aria-label="Search name, company or role" placeholder="Search name, company or role" value={query} onChange={(e) => setQuery(e.target.value)} className="h-14 w-full rounded-2xl border border-rule bg-white pr-5 pl-[52px] text-base text-ellipsis transition-shadow outline-none placeholder:text-slate hover:border-brand focus:border-brand focus:shadow-[0_0_0_4px_#0673f92e]" />
         </div>
         {branches.length > 0 && (
           <fieldset className="mt-4 min-w-0">
             <legend className="sr-only">Branch</legend>
-            <div className="flex gap-x-6 overflow-x-auto border-b border-[#cfd9e6]">
+            <div className="flex gap-x-6 overflow-x-auto border-b border-rule">
               {["", ...branches].map((branch) => (
-                <label key={branch} className="relative flex min-h-11 shrink-0 cursor-pointer items-center gap-2 border-b-[3px] border-transparent font-[550] whitespace-nowrap text-[#5b6271] transition-colors hover:text-[#16191d] has-checked:border-brand has-checked:text-brand-deep has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-amber">
+                <label key={branch} className="relative flex min-h-11 shrink-0 cursor-pointer items-center gap-2 border-b-[3px] border-transparent font-[550] whitespace-nowrap text-slate transition-colors hover:text-ink has-checked:border-brand has-checked:text-brand-deep has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-amber">
                   <input type="radio" name="branch" checked={picked.branch === branch} onChange={() => set("branch", branch)} className="sr-only" />
-                  {branch || "All branches"}<span className="text-[13px] font-[450] text-[#5b6271]">{count("branch", branch)}</span>
+                  {branch || "All branches"}<span className="text-[13px] font-[450] text-slate">{count("branch", branch)}</span>
                 </label>
               ))}
             </div>
@@ -121,7 +121,7 @@ export function AlumniList({ people }: { people: Alum[] }) {
         )}
       </div>
 
-      <div className="grid min-w-0 grid-cols-1 gap-4 xl:sticky xl:top-5 xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:gap-6 xl:rounded-2xl xl:bg-white xl:p-5 xl:shadow-[inset_0_0_0_1px_#e1e5ea]">
+      <div className="grid min-w-0 grid-cols-1 gap-4 xl:sticky xl:top-5 xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:gap-6 xl:rounded-2xl xl:bg-white xl:p-5 xl:shadow-[inset_0_0_0_1px_var(--color-line)]">
         {places.length > 0 && (
           <fieldset className="min-w-0">
             <legend className="mb-2 font-[600]">Campus</legend>
@@ -129,13 +129,13 @@ export function AlumniList({ people }: { people: Alum[] }) {
               {["", ...places].map((name) => {
                 const campus = campusOf(name);
                 return (
-                  <label key={name} className="relative flex w-[212px] shrink-0 cursor-pointer items-center gap-3 rounded-xl bg-white p-2 shadow-[inset_0_0_0_1px_#e1e5ea] transition-colors hover:bg-[#f6f7f9] has-checked:bg-[#e5f1ff] has-checked:shadow-[inset_0_0_0_1.5px_#0673f9] has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-amber xl:w-auto xl:shadow-none">
+                  <label key={name} className="relative flex w-[212px] shrink-0 cursor-pointer items-center gap-3 rounded-xl bg-white p-2 transition-colors hover:bg-paper has-checked:bg-brand-mist has-checked:shadow-[inset_0_0_0_1.5px_#0673f9] has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-amber xl:w-auto xl:shadow-none">
                     <input type="radio" name="campus" checked={picked.campus === name} onChange={() => set("campus", name)} className="sr-only" />
                     {campus
                       ? <Image src={campus.photo} alt="" className="h-11 w-14 shrink-0 rounded-lg object-cover" />
                       : <span className="grid h-11 w-14 shrink-0 place-items-center rounded-lg bg-brand-soft text-navy"><Icon><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></Icon></span>}
-                    <span className="min-w-0 flex-1 text-[13px] leading-[17px] font-[550]">{name || "All campuses"}{campus && <span className="block font-[450] text-[#5b6271]">{campus.city}</span>}</span>
-                    <span className="pr-1 text-[13px] text-[#5b6271]">{count("campus", name)}</span>
+                    <span className="min-w-0 flex-1 text-[13px] leading-[17px] font-[550]">{name || "All campuses"}{campus && <span className="block font-[450] text-slate">{campus.city}</span>}</span>
+                    <span className="pr-1 text-[13px] text-slate">{count("campus", name)}</span>
                   </label>
                 );
               })}
@@ -150,13 +150,13 @@ export function AlumniList({ people }: { people: Alum[] }) {
 
       <div className="min-w-0 xl:col-start-2">
         <div className="mb-3 flex min-h-8 items-center justify-between gap-4">
-          <p role="status" className="text-[#434a57]">{found.length} {found.length === 1 ? "person" : "people"}</p>
+          <p role="status" className="text-slate">{found.length} {found.length === 1 ? "person" : "people"}</p>
           {filtered && <button type="button" onClick={clear} className="min-h-8 cursor-pointer font-[550] text-brand-deep underline underline-offset-4 pointer-coarse:min-h-11">Clear all</button>}
         </div>
         {found.length ? (
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{found.map((p) => <Card key={`${p.name} ${p.company}`} person={p} colour={COLOURS[people.indexOf(p) % COLOURS.length]} />)}</ul>
         ) : (
-          <div className="rounded-2xl bg-white px-6 py-14 text-center shadow-[inset_0_0_0_1px_#e1e5ea]"><p className="text-lg font-[600]">No alumni match</p><p className="mt-1 text-[#5b6271]">Try another branch, campus, batch or company.</p><button type="button" onClick={clear} className="p-btn mt-4">Show everyone</button></div>
+          <div className="rounded-2xl bg-white px-6 py-14 text-center"><p className="text-lg font-[600]">No alumni match</p><p className="mt-1 text-slate">Try another branch, campus, batch or company.</p><button type="button" onClick={clear} className="p-btn mt-4">Show everyone</button></div>
         )}
       </div>
     </div>

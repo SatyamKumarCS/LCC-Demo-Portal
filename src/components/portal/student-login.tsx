@@ -5,13 +5,17 @@ import gsap from "gsap";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import googleG from "@/assets/results/google-g.svg";
-import { StudentBadge } from "@/components/student-badge";
+import { StudentBadge } from "@/components/portal/student-badge";
+import { CtaParts } from "@/components/ui/arrow-link";
+import { RoleLoader } from "@/components/ui/role-loader";
 import { site } from "@/content/site";
 import { nameFrom, setStudentName } from "@/lib/student";
 
 gsap.registerPlugin(useGSAP);
+
+const WELCOME = 2300; // milliseconds: long enough for all six roles to land once
 
 export function StudentLogin() {
   const root = useRef<HTMLElement>(null);
@@ -20,6 +24,7 @@ export function StudentLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [hidden, setHidden] = useState(false); // the badge turns round while a password is typed
   const [notice, setNotice] = useState(false);
+  const [entering, setEntering] = useState(false);
 
   const name = nameFrom(email);
 
@@ -29,11 +34,21 @@ export function StudentLogin() {
     });
   }, { scope: root });
 
+  useEffect(() => {
+    if (!entering) return;
+    router.prefetch("/students/overview");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = setTimeout(() => router.push("/students/overview"), still ? 0 : WELCOME);
+    return () => clearTimeout(timer);
+  }, [entering, router]);
+  // Next keeps this page's state after leaving. Reset it, or coming back would log in again.
+  useEffect(() => () => setEntering(false), []);
+
   // TODO: replace with the real sign-in. Nothing typed here is sent anywhere.
   const enter = () => {
     if (!site.studentPreview) return setNotice(true);
     setStudentName(name);
-    router.push("/students/resume");
+    setEntering(true);
   };
   const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -41,13 +56,14 @@ export function StudentLogin() {
   };
 
   return (
-    <main ref={root} className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+    <>
+    <main ref={root} inert={entering} className="grid min-h-dvh lg:grid-cols-[1.15fr_1fr]">
       <StudentBadge name={name} turned={hidden} />
 
       <div className="flex flex-col px-5 py-8 sm:px-10 lg:py-10">
         <Link href="/" className="inline-flex min-h-11 items-center self-start font-semibold text-brand-deep underline-offset-4 hover:underline">Back to home</Link>
         <div className="mx-auto my-auto w-full max-w-[420px] py-6">
-          <h1 data-row className="text-[clamp(2.4rem,5vw,3.5rem)]">Student <em>login</em></h1>
+          <h1 data-row className="text-[clamp(2.4rem,5vw,3.5rem)]">Student login</h1>
           <p data-row className="mt-3 text-lg text-slate">Log in to apply to companies hiring from NST.</p>
 
           {site.studentPreview && (
@@ -55,7 +71,7 @@ export function StudentLogin() {
               <strong className="font-semibold">This is a demo.</strong> Log in with <span className="font-semibold wrap-anywhere">{site.demoEmail}</span> and any made-up password. Please don’t type a real one.
             </p>
           )}
-          <button data-row type="button" onClick={enter} className="btn mt-8 w-full cursor-pointer border border-[#8793a3] bg-white hover:bg-brand-mist">
+          <button data-row type="button" onClick={enter} className="mt-8 flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#8793a3] bg-white font-semibold transition-colors hover:border-ink">
             <Image src={googleG} alt="" className="size-5" />
             Continue with Google
           </button>
@@ -78,12 +94,12 @@ export function StudentLogin() {
                 </button>
               </div>
             </div>
-            <button data-row type="submit" className="btn btn-brand w-full cursor-pointer">Log in</button>
+            <button data-row type="submit" className="cta justify-self-start"><CtaParts>Log in</CtaParts></button>
           </form>
 
           <div role="status">
             {notice && (
-              <p ref={(el) => el?.scrollIntoView({ block: "nearest" })} className="mt-5 scroll-mb-6 rounded-2xl bg-[#fff1d1] px-5 py-4 leading-relaxed">
+              <p ref={(el) => el?.scrollIntoView({ block: "nearest" })} className="mt-5 scroll-mb-6 rounded-2xl bg-warn-soft px-5 py-4 leading-relaxed">
                 Student accounts aren’t open yet, so you can’t log in today. You can still <Link href="/#roles" className="font-semibold text-brand-deep underline underline-offset-4">see the skills each role needs</Link>.
               </p>
             )}
@@ -91,5 +107,7 @@ export function StudentLogin() {
         </div>
       </div>
     </main>
+    {entering && <div className="fixed inset-0 z-50 grid animate-[loader-in_.3s] place-items-center bg-paper px-5"><RoleLoader lead={`Hi ${name.split(" ")[0] || "there"}. Getting you ready for`} /></div>}
+    </>
   );
 }

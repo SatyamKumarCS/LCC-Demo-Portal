@@ -10,7 +10,7 @@ export function MonthField({ id, value, disabled, onChange }: { id: string; valu
   const [year, setYear] = useState<number | null>(null); // the year on show, or null when closed
   const button = useRef<HTMLButtonElement>(null);
   const close = () => { setYear(null); button.current?.focus(); };
-  const arrow = "grid size-9 cursor-pointer place-items-center rounded-lg hover:bg-[#edeff3] pointer-coarse:size-11";
+  const arrow = "grid size-9 cursor-pointer place-items-center rounded-lg hover:bg-line pointer-coarse:size-11";
 
   return (
     <div
@@ -23,13 +23,13 @@ export function MonthField({ id, value, disabled, onChange }: { id: string; valu
         onClick={() => setYear(year ? null : Number(value.slice(0, 4)) || new Date().getFullYear())}
         className="p-field flex cursor-pointer items-center justify-between text-left disabled:cursor-not-allowed"
       >
-        <span className={value || disabled ? "" : "text-[#6b7385]"}>{disabled ? "Present" : month(value) || "Pick a month"}</span>
-        <svg aria-hidden viewBox="0 0 24 24" className="size-[18px] shrink-0 text-[#5b6271]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2" /><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5" /></svg>
+        <span className={value || disabled ? "" : "text-slate"}>{disabled ? "Present" : month(value) || "Pick a month"}</span>
+        <svg aria-hidden viewBox="0 0 24 24" className="size-[18px] shrink-0 text-slate" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2" /><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5" /></svg>
       </button>
       {year !== null && (
         <>
           <div className="fixed inset-0 z-20" onClick={() => setYear(null)} />
-          <div role="group" aria-label="Pick a month" className="absolute top-full left-0 z-30 mt-1 w-[236px] rounded-xl border border-[#e1e5ea] bg-white p-3 shadow-[0_12px_32px_#16191d26] group-data-[side=right]/half:right-0 group-data-[side=right]/half:left-auto">
+          <div role="group" aria-label="Pick a month" className="absolute top-full left-0 z-30 mt-1 w-[236px] rounded-xl border border-line bg-white p-3 shadow-[0_12px_32px_#16191d26] group-data-[side=right]/half:right-0 group-data-[side=right]/half:left-auto">
             <div className="mb-2 flex items-center justify-between">
               <button type="button" aria-label="Year before" onClick={() => setYear(year - 1)} className={arrow}><svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m14 7-5 5 5 5" /></svg></button>
               <span aria-live="polite" className="font-[550]">{year}</span>
@@ -38,10 +38,10 @@ export function MonthField({ id, value, disabled, onChange }: { id: string; valu
             <div className="grid grid-cols-3 gap-1">
               {NAMES.map((m) => {
                 const option = `${year}-${m}`;
-                return <button key={m} type="button" aria-label={month(option, true)} aria-pressed={option === value} onClick={() => { onChange(option); close(); }} className="min-h-9 cursor-pointer rounded-lg hover:bg-[#e5f1ff] aria-pressed:bg-brand-deep aria-pressed:text-white pointer-coarse:min-h-11">{month(option).slice(0, 3)}</button>;
+                return <button key={m} type="button" aria-label={month(option, true)} aria-pressed={option === value} onClick={() => { onChange(option); close(); }} className="min-h-9 cursor-pointer rounded-lg hover:bg-brand-mist aria-pressed:bg-brand-deep aria-pressed:text-white pointer-coarse:min-h-11">{month(option).slice(0, 3)}</button>;
               })}
             </div>
-            {value && <button type="button" onClick={() => { onChange(""); close(); }} className="mt-2 min-h-9 w-full cursor-pointer rounded-lg font-[550] text-brand-deep hover:bg-[#e5f1ff]">Clear date</button>}
+            {value && <button type="button" onClick={() => { onChange(""); close(); }} className="mt-2 min-h-9 w-full cursor-pointer rounded-lg font-[550] text-brand-deep hover:bg-brand-mist">Clear date</button>}
           </div>
         </>
       )}
@@ -63,11 +63,11 @@ export function TagField({ id, value, placeholder, onChange }: { id: string; val
   };
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) input.current?.focus(); }} className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[#c6cedb] bg-white px-2.5 py-[7px] focus-within:border-brand focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-brand">
+    <div onClick={(e) => { if (e.target === e.currentTarget) input.current?.focus(); }} className="flex flex-wrap items-center gap-1.5 rounded-lg border border-rule bg-white px-2.5 py-[7px] focus-within:border-brand focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-brand">
       {tags.map((tag) => (
-        <span key={tag} className="flex min-h-6 items-center rounded-md bg-[#e5f1ff] pl-2 text-xs leading-[18px] text-brand-deep">
+        <span key={tag} className="flex min-h-6 items-center rounded-md bg-brand-mist pl-2 text-xs leading-[18px] text-brand-deep">
           {tag}
-          <button type="button" aria-label={`Remove ${tag}`} onClick={() => { onChange(tags.filter((t) => t !== tag).join(", ")); input.current?.focus(); }} className="grid size-6 cursor-pointer place-items-center rounded-md hover:bg-[#c2ddff] pointer-coarse:size-9">
+          <button type="button" aria-label={`Remove ${tag}`} onClick={() => { onChange(tags.filter((t) => t !== tag).join(", ")); input.current?.focus(); }} className="grid size-6 cursor-pointer place-items-center rounded-md hover:bg-brand-soft pointer-coarse:size-9">
             <svg aria-hidden viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m2 2 8 8M10 2l-8 8" /></svg>
           </button>
         </span>
@@ -80,7 +80,7 @@ export function TagField({ id, value, placeholder, onChange }: { id: string; val
           if (e.key === "Backspace" && !text && tags.length) onChange(tags.slice(0, -1).join(", "));
         }}
         onBlur={() => add(text)}
-        className="min-h-6 min-w-[12ch] flex-1 outline-none placeholder:text-[#6b7385] pointer-coarse:min-h-9 pointer-coarse:text-base"
+        className="min-h-6 min-w-[12ch] flex-1 outline-none placeholder:text-slate pointer-coarse:min-h-9 pointer-coarse:text-base"
       />
     </div>
   );

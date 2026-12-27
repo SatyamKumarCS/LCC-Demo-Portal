@@ -2,63 +2,87 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLink } from "@/components/ui/arrow-link";
 import { nstLogo } from "@/content/images";
 import { nav, site } from "@/content/site";
 
 const links = nav.filter((n) => n.inHeader);
+const sectionOf = (href: string) => href.split("#")[1] ?? "";
+
+// Calls back with the id of the marked section that a thin line across the screen is inside
+function watch(targets: Element[], line: string, change: (el: Element | null) => void) {
+  let current: Element | null = null;
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) current = target;
+      else if (current === target) current = null;
+    }
+    change(current);
+  }, { rootMargin: line });
+  targets.forEach((t) => observer.observe(t));
+  return () => observer.disconnect();
+}
 
 export function Header() {
+  const path = usePathname();
   const [active, setActive] = useState("");
+  const [compact, setCompact] = useState(false);
+  const [dark, setDark] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
 
-  // Underline the section currently being read.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = entry.target.id;
-          if (entry.isIntersecting) setActive(id);
-          else setActive((current) => (current === id ? "" : current));
-        }
-      },
-      { rootMargin: "-30% 0px -69% 0px" },
-    );
-    for (const { id } of links) {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    }
-    return () => observer.disconnect();
+    const onScroll = () => setCompact(scrollY > 60);
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+    const sections = links.flatMap(({ href }) => document.getElementById(sectionOf(href)) ?? []);
+    const stopActive = watch(sections, "-30% 0px -69% 0px", (el) => setActive(el?.id ?? ""));
+    const stopDark = watch([...document.querySelectorAll("[data-nav=dark]")], "-46px 0px -94% 0px", (el) => setDark(!!el));
+    return () => { removeEventListener("scroll", onScroll); stopActive(); stopDark(); };
   }, []);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-white">
-      <div className="wrap flex flex-wrap items-center justify-between gap-x-4 lg:max-xl:gap-x-2">
-        <a href="#top" className="flex h-[66px] min-w-0 flex-1 basis-0 items-center gap-3 lg:flex-none lg:basis-auto">
-          <span className="rounded-[10px] bg-brand-deep px-2.5 py-2 leading-none font-bold text-white sm:hidden">{site.short}</span>
-          <Image src={nstLogo} alt={site.college} className="hidden h-8 w-auto sm:block" />
-          <span className="text-[15px] leading-tight font-semibold max-sm:sr-only sm:border-l sm:border-line sm:py-1.5 sm:pl-3 sm:whitespace-nowrap">
-            {site.name}
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 px-[clamp(8px,2.3vw,40px)] pt-3">
+      <div
+        data-dark={dark || undefined}
+        className={`group/nav pointer-events-auto mx-auto flex h-[62px] items-center justify-between gap-4 rounded-full border pr-2 pl-5 backdrop-blur-md transition-[max-width,background-color,border-color,color] duration-700 ease-place ${compact ? "max-w-[960px]" : "max-w-[1440px]"} ${dark ? "border-white/30 bg-ink/70 text-white" : "border-ink/25 bg-paper/80"}`}
+      >
+        <Link href="/" className="flex min-h-11 items-center gap-3">
+          <Image src={nstLogo} alt={site.college} className={`h-7 w-auto max-sm:hidden ${dark ? "brightness-0 invert" : ""}`} />
+          <span className="text-[15px] leading-tight font-semibold sm:border-l sm:border-current/25 sm:py-1 sm:pl-3">
+            <span className={compact ? "sr-only" : "max-sm:sr-only lg:max-xl:sr-only"}>{site.name}</span>
+            <span aria-hidden className={compact ? "" : "sm:max-lg:hidden xl:hidden"}>{site.short}</span>
           </span>
-        </a>
-        <nav
-          aria-label="On this page"
-          className="order-last -mx-5 flex w-[calc(100%+40px)] sm:gap-1 lg:max-xl:gap-0 overflow-x-auto px-3 pb-2 [scrollbar-width:none] lg:order-none lg:mx-0 lg:w-auto lg:p-0"
-        >
+        </Link>
+        <nav aria-label="Main" className="flex max-lg:hidden">
           {links.map((n) => (
-            <a
-              key={n.id}
-              href={`#${n.id}`}
-              aria-current={active === n.id ? "true" : undefined}
-              className="shrink-0 rounded-full px-2.5 py-2 sm:px-3 lg:px-2 xl:px-4 text-[15px] lg:max-xl:text-[14px] font-medium text-slate hover:text-ink aria-[current]:bg-brand-mist aria-[current]:text-brand-deep"
+            <Link
+              key={n.href}
+              href={n.href}
+              aria-current={path === n.href ? "page" : active && active === sectionOf(n.href) ? "true" : undefined}
+              className="relative px-3 py-2.5 text-[15px] font-medium whitespace-nowrap after:absolute after:inset-x-3 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-400 hover:after:scale-x-100 aria-[current]:after:scale-x-100 xl:px-4 xl:after:inset-x-4"
             >
               {n.label}
-            </a>
+            </Link>
           ))}
         </nav>
-        <div className="flex shrink-0 items-center gap-2">
-          <Link href={site.studentLoginUrl} className="btn min-h-11 border border-brand-deep px-4 text-[15px] whitespace-nowrap text-brand-deep hover:bg-brand-mist sm:px-5 lg:max-xl:px-4">Student login</Link>
-          <a href="#hire" className="btn btn-brand min-h-11 px-4 text-[15px] whitespace-nowrap sm:px-5 lg:max-xl:px-4">Hire from us</a>
+        <div className="flex items-center gap-1 sm:gap-3">
+          <Link href={site.studentLoginUrl} className="px-2 py-2.5 text-[15px] font-medium whitespace-nowrap underline-offset-4 hover:underline max-lg:hidden">Student login</Link>
+          <ArrowLink href="/#enquiry" light={dark}>Hire from us</ArrowLink>
+          <button type="button" popoverTarget="site-menu" aria-label="Menu" className="grid size-11 cursor-pointer place-items-center lg:hidden">
+            <svg aria-hidden viewBox="0 0 20 20" className="size-5" stroke="currentColor" strokeWidth="1.8"><path d="M2 7h16M2 13h16" /></svg>
+          </button>
         </div>
+      </div>
+
+      <div ref={menu} id="site-menu" popover="auto" className="fixed inset-x-2 top-[84px] m-0 w-auto rounded-[28px] bg-ink p-6 text-white backdrop:bg-ink/30">
+        <nav aria-label="Menu" className="grid">
+          {nav.map((n) => (
+            <Link key={n.href} href={n.href} onClick={() => menu.current?.hidePopover()} className="border-b border-white/15 py-3 text-2xl font-semibold tracking-tight">{n.label}</Link>
+          ))}
+          <Link href={site.studentLoginUrl} className="pt-4 pb-1 text-2xl font-semibold tracking-tight text-sky">Student login</Link>
+        </nav>
       </div>
     </header>
   );

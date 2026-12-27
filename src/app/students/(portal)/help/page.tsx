@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { HelpAnswers } from "@/components/help-answers";
-import { PageBar } from "@/components/portal-frame";
-import { SupportForm } from "@/components/support-form";
+import { HelpAnswers } from "@/components/portal/help-answers";
+import { PageBar } from "@/components/portal/portal-frame";
+import { SupportForm } from "@/components/portal/support-form";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = { title: `Help and support | ${site.name}` };

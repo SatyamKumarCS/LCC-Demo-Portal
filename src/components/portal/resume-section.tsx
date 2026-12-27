@@ -2,26 +2,26 @@
 
 import dynamic from "next/dynamic";
 import { useState, type ReactNode } from "react";
-import { MonthField, TagField } from "@/components/resume-fields";
+import { MonthField, TagField } from "@/components/portal/resume-fields";
 import { PROFILE_ICONS } from "@/content/profile-icons";
 import { isFilled, problems, setEntries, type Entry, type Field, type Section } from "@/lib/resume-draft";
 
 // The text editor only works in the browser
-const RichText = dynamic(() => import("@/components/rich-text").then((m) => m.RichText), {
+const RichText = dynamic(() => import("@/components/portal/rich-text").then((m) => m.RichText), {
   ssr: false,
-  loading: () => <div className="h-[163px] rounded-lg border border-[#c6cedb] bg-white" />,
+  loading: () => <div className="h-[163px] rounded-lg border border-rule bg-white" />,
 });
 
-const panel = "rounded-[10px] bg-[#f6f7f9] p-3.5";
+const panel = "rounded-[10px] bg-paper p-3.5";
 const Chevron = ({ className }: { className: string }) => (
   <svg aria-hidden viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
 );
-const Star = () => <span aria-hidden className="text-[#c62f22]"> *</span>;
+const Star = () => <span aria-hidden className="text-bad"> *</span>;
 
 function FieldBox({ field: f, id, entry, onChange, side }: { field: Field; id: string; entry: Entry; onChange: (key: string, value: string) => void; side?: string }) {
   const value = entry[f.key] ?? "";
   const set = (v: string) => onChange(f.key, v);
-  const label = "block text-xs leading-4 font-semibold text-[#5b6271]";
+  const label = "block text-xs leading-4 font-semibold text-slate";
   const name = <>{f.label}{f.required && <Star />}</>;
 
   if (f.kind === "check") {
@@ -37,7 +37,7 @@ function FieldBox({ field: f, id, entry, onChange, side }: { field: Field; id: s
         <legend className={label}>{name}</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {f.options!.map((o) => (
-            <label key={o} className="relative flex min-h-8 cursor-pointer items-center rounded-full border border-[#c6cedb] bg-white px-3.5 text-xs font-[550] hover:border-brand has-checked:border-brand has-checked:bg-[#e5f1ff] has-checked:text-brand-deep has-focus-visible:outline-3 has-focus-visible:outline-amber pointer-coarse:min-h-11">
+            <label key={o} className="relative flex min-h-8 cursor-pointer items-center rounded-full border border-rule bg-white px-3.5 text-xs font-[550] hover:border-brand has-checked:border-brand has-checked:bg-brand-mist has-checked:text-brand-deep has-focus-visible:outline-3 has-focus-visible:outline-amber pointer-coarse:min-h-11">
               <input type="radio" name={id} checked={value === o} onChange={() => set(o)} className="sr-only" />{o}
             </label>
           ))}
@@ -55,11 +55,11 @@ function FieldBox({ field: f, id, entry, onChange, side }: { field: Field; id: s
     const options = value && !f.options!.includes(value) ? [value, ...f.options!] : f.options!;
     control = (
       <div className="relative">
-        <select id={id} required={f.required} value={value} onChange={(e) => set(e.target.value)} className="p-field cursor-pointer appearance-none pr-10 invalid:text-[#6b7385]">
+        <select id={id} required={f.required} value={value} onChange={(e) => set(e.target.value)} className="p-field cursor-pointer appearance-none pr-10 invalid:text-slate">
           <option value="" disabled>Select</option>
-          {options.map((o) => <option key={o} className="text-[#16191d]">{o}</option>)}
+          {options.map((o) => <option key={o} className="text-ink">{o}</option>)}
         </select>
-        <Chevron className="pointer-events-none absolute top-1/2 right-3 size-[18px] -translate-y-1/2 text-[#5b6271]" />
+        <Chevron className="pointer-events-none absolute top-1/2 right-3 size-[18px] -translate-y-1/2 text-slate" />
       </div>
     );
   } else control = <input {...common} type={f.type === "url" ? "text" : f.type ?? "text"} inputMode={f.type === "url" ? "url" : undefined} aria-required={f.required} autoComplete={f.complete ?? "off"} value={value} onChange={(e) => set(e.target.value)} className="p-field" />;
@@ -83,7 +83,7 @@ function Fields({ section, at, entry, onChange }: { section: Section; at: number
 }
 
 const Note = ({ children }: { children: ReactNode }) => (
-  <p className="mb-3.5 flex items-start gap-2 rounded-lg bg-[#edeff3] px-2.5 py-1.5 text-xs leading-[18px] text-[#5b6271]">
+  <p className="mb-3.5 flex items-start gap-2 rounded-lg bg-line px-2.5 py-1.5 text-xs leading-[18px] text-slate">
     <svg aria-hidden viewBox="0 0 24 24" className="mt-0.5 size-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
     {children}
   </p>
@@ -113,7 +113,7 @@ export function ResumeSection({ section, entries, movable }: { section: Section;
     setRemoved(null);
   };
   const removeButton = (at: number, name: string) => (
-    <button type="button" aria-label={`Remove ${name}`} onClick={() => remove(at)} className="-my-1 min-h-8 cursor-pointer rounded-md px-2 text-xs font-[550] text-[#b3261e] hover:bg-[#fdeeed] pointer-coarse:min-h-11">Remove</button>
+    <button type="button" aria-label={`Remove ${name}`} onClick={() => remove(at)} className="-my-1 min-h-8 cursor-pointer rounded-md px-2 text-xs font-[550] text-bad hover:bg-bad-soft pointer-coarse:min-h-11">Remove</button>
   );
 
   let body: ReactNode;
@@ -126,12 +126,12 @@ export function ResumeSection({ section, entries, movable }: { section: Section;
     );
   } else if (!entries.length) {
     body = (
-      <div className="flex flex-col items-center gap-1.5 rounded-[10px] bg-[#f6f7f9] px-4 py-5 text-center">
-        <span aria-hidden className="mb-0.5 grid size-9 place-items-center rounded-lg bg-[#e5f1ff] text-brand">
+      <div className="flex flex-col items-center gap-1.5 rounded-[10px] bg-paper px-4 py-5 text-center">
+        <span aria-hidden className="mb-0.5 grid size-9 place-items-center rounded-lg bg-brand-mist text-brand-deep">
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4M9 12h6M9 16h4" /></svg>
         </span>
         <p className="leading-[22px] font-[550]">Nothing here yet</p>
-        <p className="text-xs leading-[18px] text-[#5b6271]">{empty}</p>
+        <p className="text-xs leading-[18px] text-slate">{empty}</p>
       </div>
     );
   } else if (!card) {
@@ -149,8 +149,8 @@ export function ResumeSection({ section, entries, movable }: { section: Section;
       const editing = open === i;
       const problem = problems(section, entry);
       return (
-        <div key={i} role="group" aria-label={name} className={`rounded-[10px] bg-[#f6f7f9] ${editing ? "shadow-[inset_0_0_0_1px_#c6cedb]" : ""}`}>
-          <button type="button" aria-expanded={editing} onClick={() => setOpen(editing ? null : i)} className={`flex w-full cursor-pointer items-center gap-3 rounded-[10px] p-3.5 text-left hover:bg-[#edeff3] ${editing ? "rounded-b-none bg-[#edeff3]" : ""}`}>
+        <div key={i} role="group" aria-label={name} className={`rounded-[10px] bg-paper ${editing ? "shadow-[inset_0_0_0_1px_var(--color-rule)]" : ""}`}>
+          <button type="button" aria-expanded={editing} onClick={() => setOpen(editing ? null : i)} className={`flex w-full cursor-pointer items-center gap-3 rounded-[10px] p-3.5 text-left hover:bg-line ${editing ? "rounded-b-none bg-line" : ""}`}>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-1.5 leading-[22px] font-[550]">
                 {key === "links" && (
@@ -158,13 +158,13 @@ export function ResumeSection({ section, entries, movable }: { section: Section;
                 )}
                 <span className="wrap-anywhere">{name}</span>
               </span>
-              {text && !editing && <span className="mt-1 block leading-[22px] wrap-anywhere text-[#5b6271]">{text}</span>}
+              {text && !editing && <span className="mt-1 block leading-[22px] wrap-anywhere text-slate">{text}</span>}
             </span>
-            <Chevron className={`size-4 shrink-0 text-[#5b6271] transition-transform ${editing ? "rotate-180" : ""}`} />
+            <Chevron className={`size-4 shrink-0 text-slate transition-transform ${editing ? "rotate-180" : ""}`} />
           </button>
           {editing && <div className="p-3.5"><Fields section={section} at={i} entry={entry} onChange={(f, v) => edit(i, f, v)} /></div>}
-          <div className="flex items-center justify-between gap-3 border-t border-[#e1e5ea] py-2.5 pr-1.5 pl-3.5">
-            <p className={`text-xs leading-[18px] ${problem ? "text-[#9a5200]" : "text-[#007a51]"}`}>{problem ?? "Complete"}</p>
+          <div className="flex items-center justify-between gap-3 border-t border-line py-2.5 pr-1.5 pl-3.5">
+            <p className={`text-xs leading-[18px] ${problem ? "text-warn" : "text-good"}`}>{problem ?? "Complete"}</p>
             {removeButton(i, name)}
           </div>
         </div>

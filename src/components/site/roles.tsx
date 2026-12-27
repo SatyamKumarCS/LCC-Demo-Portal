@@ -1,18 +1,16 @@
 "use client";
 
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { Body, Constraint, Engine } from "matter-js";
 import Image from "next/image";
-import { useRef, useState } from "react";
-import { ICONS, look, SkillFace, skills } from "@/components/skill";
+import { useRef, useState, type CSSProperties } from "react";
+import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/components/motion/gsap";
+import { SectionTitle } from "@/components/ui/section-title";
+import { ICONS, look, SkillFace, skills, skillsOf } from "@/components/ui/skill";
 import { portraits } from "@/content/images";
 import { roles } from "@/content/site";
+import { RoleGlyph, ROLE_TONES } from "./role-glyph";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
-
-const BLOCK = "flex h-11 w-max items-center gap-2 px-4 text-[15px] font-semibold whitespace-nowrap sm:h-16 sm:gap-3 sm:px-6 sm:text-[22px] lg:h-[70px] lg:px-7 lg:text-[25px]";
+const BLOCK = "flex h-9 w-max items-center gap-1.5 px-3 text-[13px] font-semibold whitespace-nowrap sm:h-[52px] sm:gap-2.5 sm:px-5 sm:text-[18px]";
 
 type World = { gather: (chosen: string[]) => void; destroy: () => void };
 
@@ -32,9 +30,9 @@ async function createWorld(stage: HTMLElement, slots: HTMLElement): Promise<Worl
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     const x = w / 2 + 12 + ((i * 0.618) % 1) * (width - w - 24);
-    const body: Body = Bodies.rectangle(x, -h - i * h * 1.1, w, h, {
+    const body: Body = Bodies.rectangle(x, -h - i * h * 0.75, w, h, {
       chamfer: { radius: el.dataset.block === "tile" ? 14 : h / 2 - 1 },
-      angle: ((i % 5) - 2) * 0.16, restitution: 0.32, friction: 0.35, frictionAir: 0.012,
+      angle: ((i % 5) - 2) * 0.16, restitution: 0.25, friction: 0.08, frictionAir: 0.012,
     });
     gsap.set(el, { position: "absolute", left: 0, top: 0 });
     return { el, body, w, h, skill: el.dataset.skill!, held: false, flight: null as gsap.core.Tween | null };
@@ -138,10 +136,11 @@ export function Roles() {
   const world = useRef<World | null>(null);
   const [active, setActive] = useState<number | null>(null);
   const role = active === null ? null : roles[active];
+  const chosenSkills = role ? skillsOf(role) : [];
   const latest = useRef<string[]>([]);
 
   useGSAP(() => {
-    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    gsap.matchMedia().add(MOTION, () => {
       let gone = false;
       let run = 0;
       const start = async () => {
@@ -175,42 +174,55 @@ export function Roles() {
   }, { scope: stage });
 
   useGSAP(() => {
-    latest.current = role?.skills ?? [];
+    latest.current = chosenSkills;
     world.current?.gather(latest.current);
-    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    gsap.matchMedia().add(MOTION, () => {
       gsap.from("[data-piece]", { y: 24, opacity: 0, duration: 0.6, ease: "power3.out", stagger: 0.08 });
     });
   }, { scope: stage, dependencies: [active], revertOnUpdate: true });
 
-  const tab = (label: string, index: number | null) => (
-    <button
-      key={label}
-      type="button"
-      aria-pressed={active === index}
-      onClick={() => setActive(index)}
-      className="min-h-11 cursor-pointer rounded-full px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-brand-soft aria-pressed:bg-brand-deep aria-pressed:text-white sm:px-5 sm:text-[17px]"
-    >
-      {label}
-    </button>
-  );
+  const showAll = () => setActive(null);
 
   return (
-    <>
-      <div role="group" aria-label="Show skills for" className="mt-8 flex flex-wrap gap-1">
-        {tab("All skills", null)}
-        {roles.map((r, i) => tab(r.short, i))}
+    <section id="roles" className="band bg-white">
+      <div className="wrap">
+      <div className="flex flex-wrap items-end justify-between gap-8">
+        <SectionTitle label="pick one">Six roles<br />learners train for</SectionTitle>
+        <button type="button" aria-pressed={active === null} onClick={showAll} className="min-h-11 cursor-pointer font-semibold underline decoration-ink/30 underline-offset-[6px] hover:decoration-ink aria-pressed:no-underline">
+          {active === null ? `${skills.length} skills in all` : "Show all skills"}
+        </button>
       </div>
-      <div ref={stage} className="relative mt-6 flex h-[750px] flex-col overflow-hidden rounded-[28px] bg-navy text-white select-none sm:h-[680px] lg:h-[660px] sm:rounded-[36px]">
-        <div aria-live="polite" className={`grid gap-6 p-6 sm:p-10 lg:gap-12 ${role?.learner ? "lg:grid-cols-[1fr_290px]" : ""}`}>
+      <ul className="mt-[clamp(36px,5vw,72px)] grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6 lg:gap-3">
+        {roles.map((r, i) => (
+          <li key={r.name}>
+            <button
+              type="button"
+              aria-pressed={active === i}
+              onClick={() => setActive(active === i ? null : i)}
+              style={{ "--tone": `var(${ROLE_TONES[i]})` } as CSSProperties}
+              className="group flex aspect-[4/5] w-full cursor-pointer flex-col justify-between rounded-[20px] bg-(--tone) p-4 text-left transition-colors duration-300 aria-pressed:bg-ink aria-pressed:text-white aria-pressed:[--tone:var(--color-ink)] sm:p-5"
+            >
+              <span className="block w-[58%] transition-transform duration-500 ease-place group-hover:scale-110 group-hover:-rotate-6"><RoleGlyph index={i} /></span>
+              <span>
+                <span className="block text-lg leading-[1.1] font-semibold tracking-tight xl:text-[1.35rem]">{r.short}</span>
+                <span className="mt-1.5 block text-sm">{skillsOf(r).length} skills</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div ref={stage} className="relative mt-3 flex h-[940px] flex-col overflow-hidden rounded-[28px] bg-ink text-white select-none motion-reduce:h-auto! sm:h-[800px]">
+        {/* Solid and in front, so the pile never runs behind the words */}
+        <div aria-live="polite" className={`relative z-10 grid gap-6 bg-ink p-6 sm:p-10 lg:gap-12 ${role?.learner ? "lg:grid-cols-[1fr_290px]" : ""}`}>
           <div>
-            <h3 key={role?.name ?? "all"} data-piece className="text-[2.1rem] leading-[1.05] font-semibold tracking-[-.035em] sm:text-[3.5rem]">
+            <h3 key={role?.name ?? "all"} data-piece className="text-[2.1rem] leading-none font-semibold tracking-[-.04em] sm:text-[clamp(3rem,5vw,4.8rem)]">
               {role ? role.name : `${skills.length} skills to hire for`}
             </h3>
             {!role && <p data-piece className="mt-4 text-lg text-brand-soft sm:text-xl">Pick a role to pull out the skills it needs.</p>}
-            {role && <p className="sr-only">Skills: {role.skills.join(", ")}</p>}
+            {role && <p className="sr-only">Skills: {chosenSkills.join(", ")}</p>}
             {/* Holds the space the chosen blocks fly to. Shown as is when motion is off. */}
             <div ref={slots} aria-hidden className="mt-6 flex flex-wrap gap-2 motion-safe:invisible sm:mt-8 sm:gap-3">
-              {role?.skills.map((skill) => <span key={skill} className={`${BLOCK} ${look(skill)}`}><SkillFace skill={skill} /></span>)}
+              {chosenSkills.map((skill) => <span key={skill} className={`${BLOCK} ${look(skill)}`}><SkillFace skill={skill} /></span>)}
             </div>
           </div>
           {role?.learner && (
@@ -228,7 +240,7 @@ export function Roles() {
         </div>
         <ul aria-label="All skills" className="mt-auto flex flex-wrap gap-2 p-6 sm:gap-3 sm:p-10">
           {skills.map((skill) => {
-            const chosen = role?.skills.includes(skill);
+            const chosen = chosenSkills.includes(skill);
             return (
               <li
                 key={skill}
@@ -242,6 +254,7 @@ export function Roles() {
           })}
         </ul>
       </div>
-    </>
+      </div>
+    </section>
   );
 }

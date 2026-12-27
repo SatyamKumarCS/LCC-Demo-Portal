@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
-import { Mona_Sans } from "next/font/google";
+import { Kalam, Mona_Sans } from "next/font/google";
+import { PageLoader } from "@/components/site/page-loader";
 import "./globals.css";
 
 const mona = Mona_Sans({
   variable: "--font-mona",
   subsets: ["latin"],
-  style: ["normal", "italic"],
+  axes: ["wdth"],
 });
 
-// Expanded width, used only for the Google headline in the results section
-const monaWide = Mona_Sans({
-  variable: "--font-mona-wide",
+// Handwritten labels only
+const kalam = Kalam({
+  variable: "--font-kalam",
   subsets: ["latin"],
-  axes: ["wdth"],
-  preload: false,
+  weight: "400",
 });
 
 const title = "Learner Career Council | Hire from Newton School of Technology";
@@ -28,8 +28,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${mona.variable} ${monaWide.variable} antialiased`}>
-      <body>{children}</body>
+    <html lang="en-IN" data-scroll-behavior="smooth" className={`${mona.variable} ${kalam.variable} antialiased`}>
+      <body>
+        <PageLoader />
+        {children}
+      </body>
     </html>
   );
 }

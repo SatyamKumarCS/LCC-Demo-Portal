@@ -29,20 +29,20 @@ function Fields({ kind, onAgain }: { kind: "concern" | "help"; onAgain: () => vo
     if (first) form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
   }, [state]);
 
-  const card = "rounded-2xl bg-white p-5 shadow-[inset_0_0_0_1px_#e1e5ea] sm:p-7";
+  const card = "rounded-2xl bg-white p-5 sm:p-7";
   if (state.status === "sent") {
     return (
       <div className={card}>
         <h2 ref={done} tabIndex={-1} className="text-xl leading-7 font-[650] outline-none">{concern ? "Your concern was sent" : "Your question was sent"}</h2>
-        <p className="mt-1.5 text-[15px] leading-6 text-[#434a57]">{concern && unnamed ? "It went without your name, so nobody can reply to you. Share another one if there is more to add." : "The placement team can reply to the email you gave."}</p>
+        <p className="mt-1.5 text-[15px] leading-6 text-slate">{concern && unnamed ? "It went without your name, so nobody can reply to you. Share another one if there is more to add." : "The placement team can reply to the email you gave."}</p>
         <button type="button" onClick={onAgain} className="p-btn mt-5">{concern ? "Share another concern" : "Ask another question"}</button>
       </div>
     );
   }
 
-  const error = (key: "topic" | "text" | "name" | "email") => state.errors?.[key] && <p id={`${key}-error`} className="mt-1 text-[#b3261e]">{state.errors[key]}</p>;
+  const error = (key: "topic" | "text" | "name" | "email") => state.errors?.[key] && <p id={`${key}-error`} className="mt-1 text-bad">{state.errors[key]}</p>;
   const mark = (key: "text" | "name" | "email") => ({ id: `support-${key}`, name: key, "aria-invalid": !!state.errors?.[key], "aria-describedby": state.errors?.[key] ? `${key}-error` : undefined });
-  const field = "p-field aria-invalid:border-[#b3261e]";
+  const field = "p-field aria-invalid:border-bad";
 
   return (
     // Submitting through a transition keeps what was typed if there is an error
@@ -53,7 +53,7 @@ function Fields({ kind, onAgain }: { kind: "concern" | "help"; onAgain: () => vo
           <legend className="mb-2 font-[600]">What is this about?</legend>
           <div className="flex flex-wrap gap-2">
             {concernTopics.map((topic) => (
-              <label key={topic} className="relative flex min-h-10 cursor-pointer items-center rounded-full border border-[#c6cedb] px-4 font-[550] transition-colors hover:border-[#1c6b4a] has-checked:border-[#1c6b4a] has-checked:bg-[#e0f9ec] has-checked:text-[#1c6b4a] has-focus-visible:outline-3 has-focus-visible:outline-amber pointer-coarse:min-h-11">
+              <label key={topic} className="relative flex min-h-10 cursor-pointer items-center rounded-full border border-rule px-4 font-[550] transition-colors hover:border-good has-checked:border-good has-checked:bg-good-soft has-checked:text-good has-focus-visible:outline-3 has-focus-visible:outline-amber pointer-coarse:min-h-11">
                 <input type="radio" name="topic" value={topic} className="sr-only" />{topic}
               </label>
             ))}
@@ -68,14 +68,14 @@ function Fields({ kind, onAgain }: { kind: "concern" | "help"; onAgain: () => vo
       </div>
       {concern && (
         <div>
-          <label htmlFor="support-company" className="mb-1.5 block font-[600]">Company <span className="font-[450] text-[#5b6271]">(optional)</span></label>
+          <label htmlFor="support-company" className="mb-1.5 block font-[600]">Company <span className="font-[450] text-slate">(optional)</span></label>
           <input id="support-company" name="company" maxLength={120} autoComplete="off" className="p-field" />
         </div>
       )}
       {concern && (
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-[#f4f7fb] p-4">
-          <input type="checkbox" name="unnamed" checked={unnamed} onChange={(e) => setUnnamed(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[#1c6b4a]" />
-          <span><span className="block leading-6 font-[600]">Send without my name</span><span className="block leading-5 text-[#5b6271]">We leave out your name and email, so nobody can reply to you.</span></span>
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-paper p-4">
+          <input type="checkbox" name="unnamed" checked={unnamed} onChange={(e) => setUnnamed(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-good" />
+          <span><span className="block leading-6 font-[600]">Send without my name</span><span className="block leading-5 text-slate">We leave out your name and email, so nobody can reply to you.</span></span>
         </label>
       )}
       {!unnamed && (
@@ -85,8 +85,8 @@ function Fields({ kind, onAgain }: { kind: "concern" | "help"; onAgain: () => vo
         </div>
       )}
       <div>
-        <p role="alert" className={state.message ? "mb-4 rounded-xl bg-[#fdeeed] px-4 py-2.5 text-[#b3261e]" : ""}>{!pending && state.message}</p>
-        <button disabled={pending} className={`min-h-12 cursor-pointer rounded-xl px-6 text-[15px] font-[600] text-white transition-colors disabled:cursor-wait disabled:opacity-60 ${concern ? "bg-[#1c6b4a] hover:bg-[#124c34]" : "bg-brand-deep hover:bg-navy"}`}>{pending ? "Sending…" : concern ? "Send concern" : "Send question"}</button>
+        <p role="alert" className={state.message ? "mb-4 rounded-xl bg-bad-soft px-4 py-2.5 text-bad" : ""}>{!pending && state.message}</p>
+        <button disabled={pending} className={`min-h-12 cursor-pointer rounded-full bg-ink px-6 hover:bg-brand-deep text-[15px] font-[600] text-white transition-colors disabled:cursor-wait disabled:opacity-60 `}>{pending ? "Sending…" : concern ? "Send concern" : "Send question"}</button>
       </div>
     </form>
   );

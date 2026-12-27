@@ -6,10 +6,10 @@ import { Accessibility } from "@dnd-kit/dom";
 import { DragDropProvider } from "@dnd-kit/react";
 import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import { useEffect, useRef, useState } from "react";
-import { AtsPanel } from "@/components/ats-panel";
-import { ResumeImport } from "@/components/resume-import";
-import { ResumeSection } from "@/components/resume-section";
-import { ResumeSheet } from "@/components/resume-sheet";
+import { AtsPanel } from "@/components/portal/ats-panel";
+import { ResumeImport } from "@/components/portal/resume-import";
+import { ResumeSection } from "@/components/portal/resume-section";
+import { ResumeSheet } from "@/components/portal/resume-sheet";
 import { HEADER, isUsualOrder, personal, resetOrder, SECTIONS, setOrder, useDraft, useOrder, useResumes, type Entry } from "@/lib/resume-draft";
 import { useStudentName } from "@/lib/student";
 
@@ -56,22 +56,22 @@ function Preview() {
 
   const scale = zoom ?? Math.min(1, room / PAGE.width);
   const step = (by: number) => setZoom(Math.min(1.5, Math.max(0.3, Math.round((scale + by) * 10) / 10)));
-  const tool = "grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-[#f6f7f9] xl:size-8";
+  const tool = "grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-paper xl:size-8";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-[57px] flex-wrap items-center justify-between gap-3 border-b border-[#e1e5ea] bg-white px-5 py-3">
-        <p role="status" className={`rounded-full px-2.5 py-1 text-xs leading-[18px] font-[550] tracking-[.06px] ${fit === "full" ? "bg-[#d9fced] text-[#007a51]" : "bg-[#fff3d6] text-[#9a5200]"}`}>
+      <div className="flex min-h-[57px] flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-5 py-3">
+        <p role="status" className={`rounded-full px-2.5 py-1 text-xs leading-[18px] font-[550] tracking-[.06px] ${fit === "full" ? "bg-good-soft text-good" : "bg-warn-soft text-warn"}`}>
           {fit === "full" ? "Fits on one page" : fit === "shrunk" ? "Auto-fitted to one page" : "Longer than one page. Try fewer points."}
         </p>
         <div className="flex items-center gap-2">
           <button type="button" aria-label="Zoom out" onClick={() => step(-0.1)} className={tool}><ZoomIcon d="M8 12h8" /></button>
-          <span className="w-11 text-center text-xs text-[#5b6271] tabular-nums">{Math.round(scale * 100)}%</span>
+          <span className="w-11 text-center text-xs text-slate">{Math.round(scale * 100)}%</span>
           <button type="button" aria-label="Zoom in" onClick={() => step(0.1)} className={tool}><ZoomIcon d="M8 12h8M12 8v8" /></button>
-          <button type="button" aria-label="Fit page to space" title="Fit page to space" onClick={() => setZoom(null)} className={`${tool} border border-[#e1e5ea]`}><svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg></button>
+          <button type="button" aria-label="Fit page to space" title="Fit page to space" onClick={() => setZoom(null)} className={`${tool} border border-line`}><svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg></button>
         </div>
       </div>
-      <div className="flex-1 overflow-auto bg-[#dceaff] p-4 sm:p-8 2xl:p-[90px] xl:px-[70px] xl:py-[60px]">
+      <div className="flex-1 overflow-auto bg-brand-mist p-4 sm:p-8 2xl:p-[90px] xl:px-[70px] xl:py-[60px]">
         <div ref={area}>
           <div className="mx-auto" style={{ width: PAGE.width * scale, height: length * scale }}>
             <div className="origin-top-left shadow-[0_18px_44px_-22px_#00245266]" style={{ width: PAGE.width, transform: `scale(${scale})` }}>
@@ -130,7 +130,7 @@ function MovableSection({ id, index, entries }: { id: string; index: number; ent
   return (
     <div ref={ref} data-section={id} className={`relative rounded-xl ${isDragging ? "z-10 shadow-[0_16px_36px_#00245233]" : ""}`}>
       <ResumeSection section={sectionOf(id)} entries={entries} movable />
-      <button ref={handleRef} type="button" aria-label={`Move ${titleOf(id)}`} title="Drag to move" className="absolute top-[7px] left-1 grid size-11 cursor-grab touch-none place-items-center rounded-lg text-[#7a8294] hover:bg-[#edeff3] hover:text-[#16191d] active:cursor-grabbing">
+      <button ref={handleRef} type="button" aria-label={`Move ${titleOf(id)}`} title="Drag to move" className="absolute top-[7px] left-1 grid size-11 cursor-grab touch-none place-items-center rounded-lg text-[#7a8294] hover:bg-line hover:text-ink active:cursor-grabbing">
         <Grip className="size-[18px]" />
       </button>
     </div>
@@ -147,7 +147,7 @@ export function ResumeBuilder({ side, setSide, score }: { side: Side; setSide: (
   const order = useOrder();
   const editor = useRef<HTMLDivElement>(null);
   const label = { edit: "Edit", preview: "Preview", ats: `ATS score ${score}` };
-  const tab = "min-h-12 cursor-pointer border-b-[3px] border-transparent font-[550] text-[#5b6271] aria-pressed:border-brand aria-pressed:text-brand";
+  const tab = "min-h-12 cursor-pointer border-b-[3px] border-transparent font-[550] text-slate aria-pressed:border-brand aria-pressed:text-brand-deep";
 
   const goTo = (key: string) => {
     setSide(matchMedia("(min-width: 80rem)").matches ? "ats" : "edit");
@@ -163,15 +163,15 @@ export function ResumeBuilder({ side, setSide, score }: { side: Side; setSide: (
 
   return (
     <div className="flex min-h-0 flex-1 flex-col xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div role="group" aria-label="Show" className="grid grid-cols-3 border-b border-[#e1e5ea] bg-white xl:hidden">
+      <div role="group" aria-label="Show" className="grid grid-cols-3 border-b border-line bg-white xl:hidden">
         {(["edit", "preview", "ats"] as const).map((s) => <button key={s} type="button" aria-pressed={side === s} onClick={() => setSide(s)} className={tab}>{label[s]}</button>)}
       </div>
-      <div key={id} ref={editor} className={`relative grid content-start gap-5 bg-white p-5 pb-16 xl:overflow-y-auto xl:border-r xl:border-[#e1e5ea] ${side === "edit" ? "" : "max-xl:hidden"}`}>
-        {locked ? <p className="rounded-xl bg-[#e5f1ff] p-4 text-[#434a57]"><strong className="block text-base leading-6 font-[550] text-[#16191d]">This resume is locked</strong>Press Unlock to edit at the top to change it.</p> : <ResumeImport />}
+      <div key={id} ref={editor} className={`relative grid content-start gap-5 bg-white p-5 pb-16 xl:overflow-y-auto xl:border-r xl:border-line ${side === "edit" ? "" : "max-xl:hidden"}`}>
+        {locked ? <p className="rounded-xl bg-brand-mist p-4 text-slate"><strong className="block text-base leading-6 font-[550] text-ink">This resume is locked</strong>Press Unlock to edit at the top to change it.</p> : <ResumeImport />}
         <div inert={!!locked} className={`grid content-start gap-5 ${locked ? "opacity-55" : ""}`}>
         {HEADER.map((key) => <div key={key} data-section={key}><ResumeSection section={sectionOf(key)} entries={key === "basics" ? [personal(draft, name)] : draft[key] ?? []} /></div>)}
         <div className="-mb-2 flex min-h-9 flex-wrap items-center justify-between gap-x-4">
-          <p className="text-[#5b6271]">Drag <Grip className="inline size-4 align-[-3px]" /> to change the order on your resume.</p>
+          <p className="text-slate">Drag <Grip className="inline size-4 align-[-3px]" /> to change the order on your resume.</p>
           {!isUsualOrder(order) && <button type="button" onClick={resetOrder} className="min-h-9 cursor-pointer font-[550] text-brand-deep underline underline-offset-4 pointer-coarse:min-h-11">Reset order</button>}
         </div>
         <DragDropProvider
@@ -188,7 +188,7 @@ export function ResumeBuilder({ side, setSide, score }: { side: Side; setSide: (
         </div>
       </div>
       <div className={`relative min-h-0 min-w-0 flex-1 flex-col xl:flex ${side === "edit" ? "max-xl:absolute max-xl:h-0 max-xl:w-full max-xl:overflow-hidden" : "flex"}`}>
-        <div role="group" aria-label="Right side" className="grid shrink-0 grid-cols-2 border-b border-[#e1e5ea] bg-white max-xl:hidden">
+        <div role="group" aria-label="Right side" className="grid shrink-0 grid-cols-2 border-b border-line bg-white max-xl:hidden">
           {(["preview", "ats"] as const).map((s) => <button key={s} type="button" aria-pressed={(side === "ats") === (s === "ats")} onClick={() => setSide(s)} className={tab}>{label[s]}</button>)}
         </div>
         {/* The preview stays on the page while hidden, because the PDF is made from it */}

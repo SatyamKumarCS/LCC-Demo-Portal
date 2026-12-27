@@ -2,9 +2,12 @@
 
 import { startTransition, useActionState } from "react";
 import { sendEnquiry, type EnquiryState } from "@/app/actions";
+import { CtaParts } from "@/components/ui/arrow-link";
 import { formats } from "@/content/site";
 
 const initial: EnquiryState = { status: "idle" };
+// One tile colour for each hiring format
+const FORMAT_TONES = ["bg-sky", "bg-amber", "bg-brick", "bg-brand-mist"];
 const fields = [
   { id: "company", label: "Company", type: "text", auto: "organization" },
   { id: "name", label: "Your name", type: "text", auto: "name" },
@@ -16,7 +19,7 @@ export function EnquiryForm() {
 
   if (state.status === "sent") {
     return (
-      <div role="status" className="rounded-3xl bg-white p-8 text-ink sm:p-10">
+      <div role="status" className="rounded-[28px] bg-white p-8 sm:p-10">
         <h3 className="text-2xl font-bold">Enquiry sent</h3>
         <p className="mt-3 text-slate">Thank you. The council will reply to the email address you gave.</p>
       </div>
@@ -32,10 +35,26 @@ export function EnquiryForm() {
         const data = new FormData(e.currentTarget);
         startTransition(() => action(data));
       }}
-      className="grid gap-5 rounded-3xl bg-white p-6 text-ink sm:p-8"
+      className="grid gap-7 rounded-[28px] bg-white p-5 sm:p-9"
     >
+      <fieldset>
+        <legend className="mb-3 text-lg font-semibold">What are you hiring for?</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {formats.map(({ name, detail }, i) => (
+            <label key={name} className={`group relative flex min-h-[132px] cursor-pointer flex-col justify-between gap-5 rounded-[20px] p-5 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-amber ${FORMAT_TONES[i]} has-checked:bg-ink has-checked:text-white`}>
+              <span className="flex items-start justify-between gap-3 text-xl leading-tight font-semibold tracking-tight">
+                {name}
+                <input type="radio" name="hiring" value={name} required className="mt-1 size-5 shrink-0 accent-brand outline-none" />
+              </span>
+              <span className="text-[15px] leading-snug">{detail}</span>
+            </label>
+          ))}
+        </div>
+        <FieldError id="hiring" text={state.errors?.hiring} />
+      </fieldset>
+      <div className="grid gap-5 sm:grid-cols-2">
       {fields.map((f) => (
-        <div key={f.id}>
+        <div key={f.id} className="first:sm:col-span-2">
           <label htmlFor={f.id} className="mb-1.5 block font-semibold">{f.label}</label>
           <input
             id={f.id}
@@ -51,21 +70,7 @@ export function EnquiryForm() {
           <FieldError id={f.id} text={state.errors?.[f.id]} />
         </div>
       ))}
-      <fieldset>
-        <legend className="mb-1.5 font-semibold">What are you hiring for?</legend>
-        <div className="grid gap-2.5 sm:grid-cols-2">
-          {formats.map(({ name: v }) => (
-            <label
-              key={v}
-              className="flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[14px] border border-[#8793a3] px-4 has-checked:border-brand-deep has-checked:bg-brand-mist"
-            >
-              <input type="radio" name="hiring" value={v} required className="size-4 accent-brand-deep" />
-              {v}
-            </label>
-          ))}
-        </div>
-        <FieldError id="hiring" text={state.errors?.hiring} />
-      </fieldset>
+      </div>
       <div>
         <label htmlFor="details" className="mb-1.5 block font-semibold">
           About the role <span className="font-normal text-slate">(optional)</span>
@@ -78,9 +83,7 @@ export function EnquiryForm() {
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
       {state.message && <p role="alert" className="font-semibold text-[#b42318]">{state.message}</p>}
-      <button disabled={pending} className="btn btn-brand disabled:opacity-60">
-        {pending ? "Sending…" : "Send enquiry"}
-      </button>
+      <button disabled={pending} className="cta justify-self-start"><CtaParts>{pending ? "Sending…" : "Send enquiry"}</CtaParts></button>
     </form>
   );
 }

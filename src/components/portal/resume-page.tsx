@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import { ScoreRing, useReport, verdict } from "@/components/ats-panel";
-import { PageBar } from "@/components/portal-frame";
-import { ResumeBuilder, savePdf } from "@/components/resume-builder";
-import { ResumeSwitcher } from "@/components/resume-switcher";
+import { ScoreRing, useReport, verdict } from "@/components/portal/ats-panel";
+import { PageBar } from "@/components/portal/portal-frame";
+import { ResumeBuilder, savePdf } from "@/components/portal/resume-builder";
+import { ResumeSwitcher } from "@/components/portal/resume-switcher";
 import { fullName, lockResume, personal, resumeSide, resumeTitle, unlockResume, useResumes } from "@/lib/resume-draft";
 import { useStudentName } from "@/lib/student";
 
@@ -28,17 +28,17 @@ export function ResumePage() {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <PageBar title="Resume Builder"><ResumeSwitcher /></PageBar>
-      <div className="flex min-h-[65px] shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-[#d5e3f5] bg-brand-mist px-4 py-2 text-[#005ed1]">
+      <div className="flex min-h-[65px] shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line bg-brand-mist px-4 py-2 text-brand-deep">
         <p role="status" className="text-base leading-[26px]">
           <strong className="font-[550]">{locked ? "Locked" : "Draft"}</strong>
           <span className="text-sm">{locked ? ` · ${new Date(locked.at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · ATS score ${locked.score}` : " · Saved in this browser as you type"}</span>
         </p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => savePdf(file)} className="p-btn text-[#16191d]">
+          <button type="button" onClick={() => savePdf(file)} className="p-btn text-ink">
             <svg aria-hidden {...icon}><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 15v4.5h16V15" /></svg>Download PDF
           </button>
           {locked ? (
-            <button type="button" onClick={() => unlockResume(current.id)} className="p-btn text-[#16191d]">
+            <button type="button" onClick={() => unlockResume(current.id)} className="p-btn text-ink">
               <svg aria-hidden {...icon}><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 6.8-1.2" /></svg>Unlock to edit
             </button>
           ) : (
@@ -50,21 +50,21 @@ export function ResumePage() {
       </div>
       <ResumeBuilder side={side} setSide={setSide} score={report.score} />
 
-      <dialog ref={dialog} aria-labelledby="lock-title" className="m-auto w-[min(92vw,480px)] rounded-xl p-6 text-[#16191d] backdrop:bg-navy/60">
+      <dialog ref={dialog} aria-labelledby="lock-title" className="m-auto w-[min(92vw,480px)] rounded-xl p-6 text-ink backdrop:bg-navy/60">
         <div className="flex items-center gap-4">
           <ScoreRing score={report.score} className="size-20" />
           <div className="min-w-0">
             <h2 id="lock-title" className="text-xl leading-7 font-[550] wrap-anywhere">Lock {title}?</h2>
-            <p className="text-[#5b6271]">ATS score: {verdict(report.score)}</p>
+            <p className="text-slate">ATS score: {verdict(report.score)}</p>
           </div>
         </div>
         {fixes.length > 0 && (
           <>
             <p className="mt-4 font-[550]">You could still raise it</p>
-            <ul className="mt-1 grid list-disc gap-1 pl-5 text-[#434a57]">{fixes.map((c) => <li key={c.text}>{c.fix}</li>)}</ul>
+            <ul className="mt-1 grid list-disc gap-1 pl-5 text-slate">{fixes.map((c) => <li key={c.text}>{c.fix}</li>)}</ul>
           </>
         )}
-        <p className="mt-4 text-[#5b6271]">Locking stops accidental changes. You can unlock it whenever you want.</p>
+        <p className="mt-4 text-slate">Locking stops accidental changes. You can unlock it whenever you want.</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <button type="button" onClick={() => { lockResume(current.id, report.score); dialog.current?.close(); }} className="p-btn p-btn-main">Lock resume</button>
           {fixes.length > 0 && <button type="button" onClick={() => { dialog.current?.close(); setSide("ats"); }} className="p-btn">Improve it first</button>}

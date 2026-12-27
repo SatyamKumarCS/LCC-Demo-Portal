@@ -7,7 +7,7 @@ export const setStudentName = saved.write;
 
 export const initialsOf = (name: string) => name.split(" ").map((n) => n[0]).join("").slice(0, 2);
 
-const COLOURS = ["bg-brand-deep text-white", "bg-navy text-white", "bg-amber text-navy", "bg-[#0b7a5b] text-white"];
+const COLOURS = ["bg-brand-deep text-white", "bg-navy text-white", "bg-amber text-navy", "bg-good text-white"];
 // The same name always gets the same colour
 export const colourOf = (name: string) => COLOURS[[...name].reduce((sum, c) => (sum * 131 + c.charCodeAt(0)) % 7919, 0) % COLOURS.length];
 

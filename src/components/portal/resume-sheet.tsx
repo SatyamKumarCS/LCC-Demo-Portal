@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode, type Ref } from "react";
-import { Rich } from "@/components/rich-view";
+import { Rich } from "@/components/portal/rich-view";
 import { nstLogo } from "@/content/images";
 import { course, fullName, isFilled, month, personal, span, years, type Draft, type Entry } from "@/lib/resume-draft";
 import { safeLink } from "@/lib/safe-link";

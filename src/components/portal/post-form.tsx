@@ -2,14 +2,14 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { MonthField } from "@/components/resume-fields";
+import { MonthField } from "@/components/portal/resume-fields";
 import { jobs, sampleJobs } from "@/content/jobs";
 import { site } from "@/content/site";
 import { allowed, keepDraft, KINDS, publish, questionsOf, ROLES, useCommunity, useMyName, type Post } from "@/lib/community";
 import { linesOf } from "@/lib/rich";
 import { setStudentName } from "@/lib/student";
 
-const RichText = dynamic(() => import("@/components/rich-text").then((m) => m.RichText), { ssr: false, loading: () => <div className="h-[163px] rounded-lg border border-[#c6cedb] bg-white" /> });
+const RichText = dynamic(() => import("@/components/portal/rich-text").then((m) => m.RichText), { ssr: false, loading: () => <div className="h-[163px] rounded-lg border border-rule bg-white" /> });
 
 const blank = (author: string): Post => ({ id: "", kind: "interview", title: "", rounds: [{ name: "", questions: "" }], body: "", author, as: "placed", at: 0 });
 const BODY = {
@@ -26,7 +26,7 @@ function Choice({ legend, name, value, options, onPick }: { legend: string; name
       <legend className="mb-1.5 font-[550]">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map(([v, label]) => (
-          <label key={v} className="relative flex min-h-9 cursor-pointer items-center rounded-full border border-[#c6cedb] bg-white px-3.5 font-[550] hover:border-brand has-checked:border-brand has-checked:bg-[#e5f1ff] has-checked:text-brand-deep has-focus-visible:outline-3 has-focus-visible:outline-amber pointer-coarse:min-h-11">
+          <label key={v} className="relative flex min-h-9 cursor-pointer items-center rounded-full border border-rule bg-white px-3.5 font-[550] hover:border-brand has-checked:border-brand has-checked:bg-brand-mist has-checked:text-brand-deep has-focus-visible:outline-3 has-focus-visible:outline-amber pointer-coarse:min-h-11">
             <input type="radio" name={name} checked={value === v} onChange={() => onPick(v)} className="sr-only" />{label}
           </label>
         ))}
@@ -93,25 +93,25 @@ export function PostForm({ editing, onDone }: { editing?: Post; onDone: (id: str
     <div data-field={key} className="min-w-0">
       <label htmlFor={`post-${key}`} id={`post-${key}-label`} className="mb-1 block font-[550]">{label}</label>
       {control}
-      {hint && <p id={`post-${key}-hint`} className="mt-1 text-[13px] leading-5 text-[#5b6271]">{hint}</p>}
-      {errors[key] && <p id={`post-${key}-error`} className="mt-1 text-[#b3261e]">{errors[key]}</p>}
+      {hint && <p id={`post-${key}-hint`} className="mt-1 text-[13px] leading-5 text-slate">{hint}</p>}
+      {errors[key] && <p id={`post-${key}-error`} className="mt-1 text-bad">{errors[key]}</p>}
     </div>
   );
   const input = (key: "title" | "company" | "role" | "pay" | "author", placeholder = "", more = {}) => (
-    <input id={`post-${key}`} value={post[key] ?? ""} maxLength={key === "title" ? 120 : 80} autoComplete="off" placeholder={placeholder} aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `post-${key}-error` : undefined} onChange={(e) => set({ [key]: e.target.value })} className="p-field aria-invalid:border-[#b3261e]" {...more} />
+    <input id={`post-${key}`} value={post[key] ?? ""} maxLength={key === "title" ? 120 : 80} autoComplete="off" placeholder={placeholder} aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `post-${key}-error` : undefined} onChange={(e) => set({ [key]: e.target.value })} className="p-field aria-invalid:border-bad" {...more} />
   );
   const [bodyLabel, bodyHint] = BODY[kind];
 
   return (
-    <form ref={form} onSubmit={submit} noValidate className="mx-auto grid w-full max-w-[820px] grid-cols-1 gap-6 rounded-2xl bg-white p-5 shadow-[inset_0_0_0_1px_#e1e5ea] sm:p-8">
+    <form ref={form} onSubmit={submit} noValidate className="mx-auto grid w-full max-w-[820px] grid-cols-1 gap-6 rounded-2xl bg-white p-5 sm:p-8">
       <div>
         <h2 ref={title} tabIndex={-1} className="text-[26px] leading-8 font-[650] tracking-[-0.01em] outline-none">{editing ? "Edit your post" : "Create a post"}</h2>
-        <p className="mt-1 text-[#5b6271]">Help the next batch prepare. Leave out interviewers’ names and anything you agreed to keep private.</p>
+        <p className="mt-1 text-slate">Help the next batch prepare. Leave out interviewers’ names and anything you agreed to keep private.</p>
       </div>
       <Choice legend="I am a" name="as" value={post.as} options={(["placed", "teacher", "student"] as const).map((k) => [k, ROLES[k]])} onPick={(v) => { const as = v as Post["as"]; set({ as, kind: allowed(as).includes(kind) ? kind : allowed(as)[0] }); }} />
       <div>
         <Choice legend="What are you sharing?" name="kind" value={kind} options={KINDS.filter((k) => allowed(post.as).includes(k.key)).map((k) => [k.key, k.label])} onPick={(v) => set({ kind: v as Post["kind"] })} />
-        {post.as === "student" && <p className="mt-1.5 text-[13px] leading-5 text-[#5b6271]">Interviews, reviews and advice come from placed students and teachers. You can ask anything.</p>}
+        {post.as === "student" && <p className="mt-1.5 text-[13px] leading-5 text-slate">Interviews, reviews and advice come from placed students and teachers. You can ask anything.</p>}
       </div>
       {field("title", kind === "question" ? "Your question" : "Title", input("title", kind === "question" ? "What should I revise for the first round?" : "Company, role and what stood out"))}
       {kind !== "advice" && (
@@ -122,35 +122,35 @@ export function PostForm({ editing, onDone }: { editing?: Post; onDone: (id: str
           {kind === "review" && field("pay", "Stipend or pay (optional)", input("pay", "₹30,000 a month"))}
         </div>
       )}
-      {kind === "review" && <div data-field="rating"><Choice legend="Rating out of 5" name="rating" value={String(post.rating ?? "")} options={["1", "2", "3", "4", "5"].map((n) => [n, n])} onPick={(v) => set({ rating: Number(v) })} />{errors.rating && <p className="mt-1 text-[#b3261e]">{errors.rating}</p>}</div>}
+      {kind === "review" && <div data-field="rating"><Choice legend="Rating out of 5" name="rating" value={String(post.rating ?? "")} options={["1", "2", "3", "4", "5"].map((n) => [n, n])} onPick={(v) => set({ rating: Number(v) })} />{errors.rating && <p className="mt-1 text-bad">{errors.rating}</p>}</div>}
       {(kind === "interview" || kind === "oa") && <Choice legend="How hard was it? (optional)" name="difficulty" value={post.difficulty} options={["Easy", "Medium", "Hard"].map((d) => [d, d])} onPick={(v) => set({ difficulty: v })} />}
       {kind === "interview" && <Choice legend="Result (optional)" name="result" value={post.result} options={["Selected", "Not selected", "Waiting"].map((d) => [d, d])} onPick={(v) => set({ result: v })} />}
 
       {kind === "interview" && rounds.map((r, i) => (
-        <fieldset key={i} className="grid gap-3 rounded-xl bg-[#f6f7f9] p-4">
+        <fieldset key={i} className="grid gap-3 rounded-xl bg-paper p-4">
           <legend className="sr-only">Round {i + 1}</legend>
-          <div className="flex items-center justify-between"><p aria-hidden className="text-base font-[600]">Round {i + 1}</p>{rounds.length > 1 && <button type="button" aria-label={`Remove round ${i + 1}`} onClick={() => set({ rounds: rounds.filter((_, n) => n !== i) })} className="min-h-8 cursor-pointer font-[550] text-[#b3261e] pointer-coarse:min-h-11">Remove</button>}</div>
+          <div className="flex items-center justify-between"><p aria-hidden className="text-base font-[600]">Round {i + 1}</p>{rounds.length > 1 && <button type="button" aria-label={`Remove round ${i + 1}`} onClick={() => set({ rounds: rounds.filter((_, n) => n !== i) })} className="min-h-8 cursor-pointer font-[550] text-bad pointer-coarse:min-h-11">Remove</button>}</div>
           {field(`name-${i}`, "Kind of round", <input id={`post-name-${i}`} value={r.name} maxLength={80} autoComplete="off" placeholder="Technical round" onChange={(e) => setRound(i, { name: e.target.value })} className="p-field" />)}
-          {field(`round-${i}`, "Questions asked", <textarea id={`post-round-${i}`} rows={4} maxLength={4000} value={r.questions} aria-invalid={!!errors[`round-${i}`]} aria-describedby={`post-round-${i}-hint`} onChange={(e) => setRound(i, { questions: e.target.value })} className="p-field resize-y aria-invalid:border-[#b3261e]" />, "Write one question on each line.")}
+          {field(`round-${i}`, "Questions asked", <textarea id={`post-round-${i}`} rows={4} maxLength={4000} value={r.questions} aria-invalid={!!errors[`round-${i}`]} aria-describedby={`post-round-${i}-hint`} onChange={(e) => setRound(i, { questions: e.target.value })} className="p-field resize-y aria-invalid:border-bad" />, "Write one question on each line.")}
         </fieldset>
       ))}
       {kind === "interview" && rounds.length < 10 && <button type="button" onClick={() => set({ rounds: [...rounds, { name: "", questions: "" }] })} className="p-btn justify-self-start text-brand-deep">Add another round</button>}
-      {kind === "oa" && field("round-0", "Questions asked", <textarea id="post-round-0" rows={5} maxLength={4000} value={rounds[0].questions} aria-invalid={!!errors["round-0"]} aria-describedby="post-round-0-hint" onChange={(e) => setRound(0, { questions: e.target.value })} className="p-field resize-y aria-invalid:border-[#b3261e]" />, "Write one question on each line.")}
+      {kind === "oa" && field("round-0", "Questions asked", <textarea id="post-round-0" rows={5} maxLength={4000} value={rounds[0].questions} aria-invalid={!!errors["round-0"]} aria-describedby="post-round-0-hint" onChange={(e) => setRound(0, { questions: e.target.value })} className="p-field resize-y aria-invalid:border-bad" />, "Write one question on each line.")}
 
       <div data-field="body">
         <p className="mb-1 font-[550]">{bodyLabel}{kind !== "review" && kind !== "advice" && " (optional)"}</p>
         <RichText key={kind} id="post-body" label={bodyLabel} value={post.body} placeholder={bodyHint} onChange={(body) => set({ body })} />
-        {errors.body && <p className="mt-1 text-[#b3261e]">{errors.body}</p>}
+        {errors.body && <p className="mt-1 text-bad">{errors.body}</p>}
       </div>
       <div className="grid gap-2">
         {field("author", "Your name", input("author", "", { autoComplete: "name" }))}
         <label className="flex min-h-8 cursor-pointer items-center gap-2 justify-self-start pointer-coarse:min-h-11"><input type="checkbox" checked={!!post.hidden} onChange={(e) => set({ hidden: e.target.checked })} className="size-4 accent-brand" />Hide my name on this post</label>
       </div>
-      <p role="alert" className={Object.keys(errors).length ? "rounded-lg bg-[#fdeeed] px-4 py-2 text-[#b3261e]" : "sr-only"}>{Object.keys(errors).length > 0 && `Not posted yet. ${Object.values(errors)[0]}`}</p>
-      <div className="flex flex-wrap items-center gap-3 border-t border-[#e1e5ea] pt-5">
+      <p role="alert" className={Object.keys(errors).length ? "rounded-lg bg-bad-soft px-4 py-2 text-bad" : "sr-only"}>{Object.keys(errors).length > 0 && `Not posted yet. ${Object.values(errors)[0]}`}</p>
+      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
         <button type="submit" className="p-btn p-btn-main">{editing ? "Save changes" : "Post"}</button>
         <button type="button" onClick={() => onDone(null)} className="p-btn">{editing ? "Cancel" : "Finish later"}</button>
-        {!editing && draft && <button type="button" onClick={() => { keepDraft(null); onDone(null); }} className="p-btn border-0 text-[#b3261e]">Discard</button>}
+        {!editing && draft && <button type="button" onClick={() => { keepDraft(null); onDone(null); }} className="p-btn border-0 text-bad">Discard</button>}
       </div>
     </form>
   );

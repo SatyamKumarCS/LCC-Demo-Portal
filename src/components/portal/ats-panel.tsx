@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { RoleLoader } from "@/components/ui/role-loader";
 import { suggestImprovements, type Suggestions } from "@/app/students/suggest";
 import { checkResume, type Check, type Report } from "@/lib/ats";
 import { isFilled, personal, SECTIONS, setEntries, setJob, span, useResumes, years, type Draft } from "@/lib/resume-draft";
@@ -12,21 +13,21 @@ export function useReport(): Report {
   return checkResume(draft, personal(draft, useStudentName()), job);
 }
 export const verdict = (score: number) => (score >= 80 ? "Strong" : score >= 60 ? "Good start" : "Needs work");
-const tone = (score: number) => (score >= 80 ? "text-[#007a51]" : score >= 60 ? "text-[#9a5200]" : "text-[#b3261e]");
+const tone = (score: number) => (score >= 80 ? "text-good" : score >= 60 ? "text-warn" : "text-bad");
 
 export function ScoreRing({ score, className = "size-24" }: { score: number; className?: string }) {
   return (
     <div role="img" aria-label={`ATS score ${score} out of 100`} className={`relative grid shrink-0 place-items-center ${className} ${tone(score)}`}>
       <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" fill="none" strokeWidth="9">
-        <circle cx="50" cy="50" r="44" stroke="#e1e5ea" />
+        <circle cx="50" cy="50" r="44" stroke="var(--color-line)" />
         <circle cx="50" cy="50" r="44" stroke="currentColor" strokeLinecap="round" pathLength="100" strokeDasharray={`${score} 100`} className="transition-[stroke-dasharray] duration-500 motion-reduce:transition-none" />
       </svg>
-      <span aria-hidden className="text-[28px] leading-none font-[600] text-[#16191d] tabular-nums">{score}</span>
+      <span aria-hidden className="text-[28px] leading-none font-[600] text-ink">{score}</span>
     </div>
   );
 }
 
-const band = "mx-auto max-w-[784px] px-5 py-7 sm:px-8 [&+section]:border-t [&+section]:border-[#e1e5ea]";
+const band = "mx-auto max-w-[784px] px-5 py-7 sm:px-8 [&+section]:border-t [&+section]:border-line";
 const heading = "text-lg leading-7 font-[600]";
 
 // A half circle of marks that fill up to the score
@@ -45,8 +46,8 @@ function Dial({ score }: { score: number }) {
         })}
       </svg>
       <p aria-hidden className="absolute inset-x-0 bottom-0 text-center leading-none">
-        <span className="text-[60px] font-[650] tracking-[-2px] tabular-nums">{score}</span>
-        <span className="mt-1 block text-xs text-[#5b6271]">out of 100</span>
+        <span className="text-[60px] font-[650] tracking-[-2px]">{score}</span>
+        <span className="mt-1 block text-xs text-slate">out of 100</span>
       </p>
     </div>
   );
@@ -101,16 +102,17 @@ function Helper({ report }: { report: Report }) {
   return (
     <section aria-labelledby="ai-title" className={band}>
       <h2 id="ai-title" className={heading}>Let Claude help you reword it</h2>
-      <p className="mt-1 max-w-[60ch] text-[#5b6271]">Claude rewrites your weaker points and says what else would help. It’s told not to invent anything, but read each one before you use it.</p>
+      <p className="mt-1 max-w-[60ch] text-slate">Claude rewrites your weaker points and says what else would help. It’s told not to invent anything, but read each one before you use it.</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <button type="button" onClick={ask} disabled={busy || !!locked || !lines.length} className={`p-btn disabled:cursor-not-allowed disabled:opacity-60 ${answer ? "" : "p-btn-main"}`}>{busy ? "Reading your resume…" : answer ? "Get new suggestions" : "Get suggestions"}</button>
-        <p className="min-w-[200px] flex-1 text-xs leading-[18px] text-[#5b6271]">
+        <button type="button" onClick={ask} disabled={busy || !!locked || !lines.length} className={`p-btn disabled:cursor-not-allowed disabled:opacity-60 ${answer ? "" : "p-btn-main"}`}>{answer ? "Get new suggestions" : "Get suggestions"}</button>
+        <p className="min-w-[200px] flex-1 text-xs leading-[18px] text-slate">
           {locked ? "Unlock the resume to improve it." : lines.length ? "Sends your resume text to Anthropic, who make Claude. Your name, contact details and links are left out unless you’ve typed them into a section." : "Write a summary, some work or a project first."}
         </p>
       </div>
-      <p role="alert" className={error ? "mt-3 rounded-lg bg-[#fdeeed] px-3 py-2 text-[#b3261e]" : ""}>{error}</p>
+      <p role="alert" className={error ? "mt-3 rounded-lg bg-bad-soft px-3 py-2 text-bad" : ""}>{error}</p>
+      {busy && <div className="pt-8 pb-4"><RoleLoader label="Reading your resume" /></div>}
       <p role="status" className={answer && !busy ? "mt-4 font-[550]" : "sr-only"}>
-        {busy ? "Reading your resume" : answer && (open.length ? `${open.length} ${open.length === 1 ? "rewrite" : "rewrites"} to look at` : used ? "Done. Your score is up to date." : answer.rewrites.length ? "No rewrites left." : "Your points already read well.")}
+        {!busy && answer && (open.length ? `${open.length} ${open.length === 1 ? "rewrite" : "rewrites"} to look at` : used ? "Done. Your score is up to date." : answer.rewrites.length ? "No rewrites left." : "Your points already read well.")}
       </p>
       {answer && !busy && (
         <>
@@ -119,16 +121,16 @@ function Helper({ report }: { report: Report }) {
               const line = lines.find((l) => l.id === r.id);
               const same = !locked && line?.text === answer.before[r.id];
               return (
-                <li key={r.id} className="overflow-hidden rounded-xl border border-[#d5e3f5]">
-                  <div className="bg-[#f6f7f9] px-4 py-3">
-                  <p className="text-xs leading-[18px] font-semibold text-[#5b6271]">{line?.where}</p>
-                  <p className="mt-1 wrap-anywhere text-[#5b6271]"><span className="sr-only">Now: </span><del className="decoration-[#5b6271]/50"><Bold text={answer.before[r.id]} /></del></p>
+                <li key={r.id} className="overflow-hidden rounded-xl border border-line">
+                  <div className="bg-paper px-4 py-3">
+                  <p className="text-xs leading-[18px] font-semibold text-slate">{line?.where}</p>
+                  <p className="mt-1 wrap-anywhere text-slate"><span className="sr-only">Now: </span><del className="decoration-slate/50"><Bold text={answer.before[r.id]} /></del></p>
                   </div>
                   <div className="px-4 py-3">
                   <p className="text-base leading-6 wrap-anywhere"><span className="sr-only">Suggested: </span><Bold text={r.text} /></p>
-                  <p className="mt-1.5 text-xs leading-[18px] text-[#5b6271]">{r.why}</p>
+                  <p className="mt-1.5 text-xs leading-[18px] text-slate">{r.why}</p>
                   <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                    {same ? <button type="button" onClick={() => use(line!, r.text)} className="p-btn p-btn-main">Use this</button> : <p className="text-xs text-[#9a5200]">{locked ? "Unlock the resume to use this." : "You’ve changed this point since."}</p>}
+                    {same ? <button type="button" onClick={() => use(line!, r.text)} className="p-btn p-btn-main">Use this</button> : <p className="text-xs text-warn">{locked ? "Unlock the resume to use this." : "You’ve changed this point since."}</p>}
                     <button type="button" onClick={() => setClosed((c) => ({ ...c, [r.id]: "skipped" }))} className="p-btn">Skip</button>
                   </div>
                   </div>
@@ -139,7 +141,7 @@ function Helper({ report }: { report: Report }) {
           {answer.tips.length > 0 && (
             <>
               <h3 className="mt-4 font-[550]">What else would help</h3>
-              <ul className="mt-1 grid list-disc gap-1.5 pl-5 text-[#434a57]">{answer.tips.map((t, i) => <li key={i} className="wrap-anywhere">{t}</li>)}</ul>
+              <ul className="mt-1 grid list-disc gap-1.5 pl-5 text-slate">{answer.tips.map((t, i) => <li key={i} className="wrap-anywhere">{t}</li>)}</ul>
             </>
           )}
         </>
@@ -168,7 +170,7 @@ export function AtsPanel({ onFix }: { onFix: (section: string) => void }) {
 
   return (
     <div className="relative min-h-0 flex-1 overflow-y-auto bg-white">
-      <section aria-labelledby="ats-title" className="border-b border-[#d5e3f5] bg-brand-mist px-5 py-7 sm:px-8">
+      <section aria-labelledby="ats-title" className="border-b border-line bg-brand-mist px-5 py-7 sm:px-8">
         <div className="mx-auto flex max-w-[720px] flex-wrap items-center gap-x-10 gap-y-6">
           <Dial score={score} />
           <div className="min-w-[230px] flex-1">
@@ -177,27 +179,27 @@ export function AtsPanel({ onFix }: { onFix: (section: string) => void }) {
               {[...report.groups.map((g) => ({ title: g.title, got: g.checks.reduce((n, c) => n + c.got, 0), of: g.checks.reduce((n, c) => n + c.of, 0) })), ...(matched ? [{ title: "Match with the job", got: matched.found.length, of: matched.of }] : [])].map((g) => (
                 <div key={g.title} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5">
                   <dt>{g.title}</dt>
-                  <dd className="text-[#5b6271]">{g.got}/{g.of}</dd>
-                  <dd aria-hidden className="col-span-2 h-1.5 overflow-hidden rounded-full bg-[#cfe1f7]"><span style={{ width: `${(g.got / g.of) * 100}%` }} className={`block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${g.got === g.of ? "bg-[#12a873]" : "bg-brand"}`} /></dd>
+                  <dd className="text-slate">{g.got}/{g.of}</dd>
+                  <dd aria-hidden className="col-span-2 h-1.5 overflow-hidden rounded-full bg-[#cfe1f7]"><span style={{ width: `${(g.got / g.of) * 100}%` }} className={`block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${g.got === g.of ? "bg-good" : "bg-brand"}`} /></dd>
                 </div>
               ))}
             </dl>
           </div>
-          <p className="w-full text-xs leading-[18px] text-[#5b6271]">This is LCC’s estimate of how well screening software reads your resume. Every company’s software is different, so use it as a guide.</p>
+          <p className="w-full text-xs leading-[18px] text-slate">This is LCC’s estimate of how well screening software reads your resume. Every company’s software is different, so use it as a guide.</p>
         </div>
       </section>
 
       {todo.length > 0 && (
         <section aria-labelledby="checks-title" className={band}>
           <h2 id="checks-title" className={heading}>What to fix first</h2>
-          <ul className="mt-3 divide-y divide-[#e1e5ea]">
+          <ul className="mt-3 divide-y divide-line">
             {(all ? todo : todo.slice(0, 4)).map((c) => (
               <li key={c.fix! + c.text} className="flex items-start gap-3.5 py-3.5">
-                <span className="mt-px min-w-11 shrink-0 rounded-md bg-[#fff0cc] px-1.5 text-center leading-6 font-[600] text-[#7a4100]">+{worth(c)}<span className="sr-only"> points</span></span>
+                <span className="mt-px min-w-11 shrink-0 rounded-md bg-warn-soft px-1.5 text-center leading-6 font-[600] text-warn">+{worth(c)}<span className="sr-only"> points</span></span>
                 <div className="min-w-0 flex-1">
                   <p className="leading-6 font-[550]">{c.text}</p>
-                  <p className="text-[#5b6271]">{c.fix}</p>
-                  {c.examples?.map((e, n) => <p key={n} className="mt-1.5 truncate rounded-md bg-[#f6f7f9] px-2.5 py-1 text-[13px] leading-5 text-[#5b6271]" title={e}>“{e}”</p>)}
+                  <p className="text-slate">{c.fix}</p>
+                  {c.examples?.map((e, n) => <p key={n} className="mt-1.5 truncate rounded-md bg-paper px-2.5 py-1 text-[13px] leading-5 text-slate" title={e}>“{e}”</p>)}
                 </div>
                 {!locked && <button type="button" aria-label={`Fix: ${c.text}`} onClick={() => onFix(c.section!)} className="p-btn min-h-9 shrink-0 py-1 text-brand-deep pointer-coarse:min-h-11">Fix</button>}
               </li>
@@ -211,16 +213,16 @@ export function AtsPanel({ onFix }: { onFix: (section: string) => void }) {
 
       <section aria-labelledby="job-title" className={band}>
         <h2 id="job-title" className={heading}><label htmlFor="job-text">Applying somewhere? Check the match</label></h2>
-        <p id="job-hint" className="mt-1 mb-3 max-w-[60ch] text-[#5b6271]">Paste the job description to see which of its skills are missing from your resume.</p>
+        <p id="job-hint" className="mt-1 mb-3 max-w-[60ch] text-slate">Paste the job description to see which of its skills are missing from your resume.</p>
         <textarea id="job-text" aria-describedby="job-hint" rows={4} maxLength={8000} value={job} onChange={(e) => setJob(id, e.target.value)} className="p-field resize-y" />
         <div role="status">
           {matched ? (
             <div className="mt-4 grid gap-4">
               <p className="text-base leading-6 font-[550]">Your resume shows {matched.found.length} of the {matched.of} skills we found</p>
-              {matched.missing.length > 0 && <div><p className="mb-2 text-[#5b6271]">Missing. Add the ones you’ve really used.</p><ul className="flex flex-wrap gap-2">{matched.missing.map((s) => <li key={s} className={`${chip} border border-dashed border-[#c98a1b] text-[#7a4100]`}>{s}</li>)}</ul></div>}
-              {matched.found.length > 0 && <div><p className="mb-2 text-[#5b6271]">On your resume</p><ul className="flex flex-wrap gap-2">{matched.found.map((s) => <li key={s} className={`${chip} bg-[#d9fced] text-[#00613f]`}>{s}</li>)}</ul></div>}
+              {matched.missing.length > 0 && <div><p className="mb-2 text-slate">Missing. Add the ones you’ve really used.</p><ul className="flex flex-wrap gap-2">{matched.missing.map((s) => <li key={s} className={`${chip} border border-dashed border-[#c98a1b] text-warn`}>{s}</li>)}</ul></div>}
+              {matched.found.length > 0 && <div><p className="mb-2 text-slate">On your resume</p><ul className="flex flex-wrap gap-2">{matched.found.map((s) => <li key={s} className={`${chip} bg-good-soft text-good`}>{s}</li>)}</ul></div>}
             </div>
-          ) : job.trim().length > 40 && <p className="mt-3 text-[#5b6271]">We couldn’t spot any skills we know in that text, so it isn’t counted.</p>}
+          ) : job.trim().length > 40 && <p className="mt-3 text-slate">We couldn’t spot any skills we know in that text, so it isn’t counted.</p>}
         </div>
       </section>
 
@@ -230,7 +232,7 @@ export function AtsPanel({ onFix }: { onFix: (section: string) => void }) {
           <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
             {good.map((c) => (
               <li key={c.text} className="flex items-start gap-2.5">
-                <svg aria-hidden viewBox="0 0 24 24" className="mt-0.5 size-5 shrink-0 text-[#007a51]" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{c.text}
+                <svg aria-hidden viewBox="0 0 24 24" className="mt-0.5 size-5 shrink-0 text-good" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{c.text}
               </li>
             ))}
           </ul>

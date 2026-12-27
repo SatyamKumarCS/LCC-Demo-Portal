@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { StudentLogin } from "@/components/student-login";
+import { StudentLogin } from "@/components/portal/student-login";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = {
